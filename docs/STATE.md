@@ -1,10 +1,10 @@
 # State
-_Last verified: 2026-11-29 ~20:30 UTC_
+_Last verified: 2026-11-29 ~22:00 UTC_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
 **Milestone:** M1 · Walking skeleton (all but the real-wallet bid) → **M2 · Core claim** (checkpoint 2026-12-03 00:16 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** the demo video (docs/VIDEO.md), then the submission draft (internal/SUBMISSION.md) and preflight. Optional evidence: a decided-but-unsettled note captured during a real batched burst. Keep the v2 book funded (check `debt(address)` before judging).
-**Blocked on:** nothing.
+**Next action:** submitted on DoraHacks 2026-11-29 (track Every Second Counts; video https://youtu.be/En0FZdXBysQ). Through judging: keep the v2 book funded (check `debt(address)` on the system contract) and the site live; no changes to the demo path. Open: tag the submission commit if the user wants it frozen.
+**Blocked on:** nothing. Submitted.
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
