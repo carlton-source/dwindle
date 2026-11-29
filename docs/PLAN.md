@@ -31,7 +31,14 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 - [ ] Browser-wallet bid on Base Sepolia from the deployed page. Done when a bid placed from the deployed URL shows decided → settled on screen, with links.
 
 ### M2 · Core claim
-- placeholder: per-second price live on both chains · batched settlement measured vs. one-per-bid · public serial audit (script + page) · reclaim demonstrated · live burst from the page
+- [x] Per-second price live on both chains (contract formula, ticking on the page) — E-9
+- [x] Batched settlement measured against one-per-bid: 7 callbacks instead of 30, Unichain worst case 12 s → 5 s — D-012, E-11
+- [x] Sell-out closes the sale on both chains; late bids refused at the desk — E-11
+- [x] Reclaim button on the page (contract path tested in E-7; UI built, not yet exercised with a real wallet)
+- [ ] Reclaim demonstrated live: a bid left unsettled past its window, taken back on chain — done when a reclaim tx hash is in docs/evidence/
+- [ ] Public serial audit: a script and a page that rebuild serials 1..sold from both chains' mints and show no gaps or repeats — done when the page shows the check for a sale and links every mint
+- [ ] Create-a-sale route (D-006): a launch team starts a two-chain sale from the page — done when a sale created from the deployed page opens on both chains
+- [ ] Browser-wallet bid by a real person on the deployed page (from M1) — done when an outside wallet's bid shows decided → settled
 
 ### M3 · UI pass
 - placeholder
