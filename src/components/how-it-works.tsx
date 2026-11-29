@@ -281,7 +281,7 @@ function Timeline() {
 
 const ext = "underline decoration-1 underline-offset-4 hover:decoration-2";
 // Proof links: full-height targets on touch, one per line.
-const proofLink = `${ext} inline-flex min-h-11 items-center sm:min-h-0 sm:py-px`;
+const proofLink = `${ext} inline-flex min-h-11 items-center lg:min-h-0 lg:py-px`;
 
 function Term({ i, children, proof }: { i: number; children: React.ReactNode; proof: React.ReactNode }) {
   return (
