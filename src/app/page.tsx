@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { SaleBoard } from "@/components/sale-board";
-import { addressUrl, chains, featuredSale, lasna } from "@/lib/deployment";
+import { SiteFooter, SiteHeader } from "@/components/chrome";
+import { featuredSale } from "@/lib/deployment";
 import { readSale } from "@/lib/read-sale";
 import site from "@/lib/site.json";
 
@@ -16,12 +17,7 @@ export default async function Home() {
   const view = await featured();
   return (
     <>
-      <header className="bg-surface-ink text-text-on-ink">
-        <div className="mx-auto flex max-w-page items-center gap-6 px-4 py-3 sm:px-6">
-          <span className="text-h3 font-bold tracking-tight">{site.name}</span>
-          <span className="ml-auto text-label opacity-80">Testnets: Base Sepolia · Unichain Sepolia · Reactive Lasna</span>
-        </div>
-      </header>
+      <SiteHeader current="sale" />
       <main className="mx-auto max-w-page px-4 pt-6 pb-12 sm:px-6 sm:pt-8">
         <div className="max-w-[60rem]">
           <h1 className="text-h1 font-bold tracking-tight text-balance">Never one unit too many.</h1>
@@ -41,25 +37,7 @@ export default async function Home() {
           )}
         </div>
       </main>
-      <footer className="border-t border-divider">
-        <div className="mx-auto grid max-w-page gap-1 px-4 py-6 text-small text-text-muted sm:px-6">
-          <p>
-            Contracts:{" "}
-            <a className="underline" href={addressUrl(lasna.explorer, lasna.book)} target="_blank" rel="noreferrer">
-              DwindleBook on Reactive Lasna
-            </a>
-            {" · "}
-            <a className="underline" href={addressUrl(chains.base.explorer, chains.base.desk)} target="_blank" rel="noreferrer">
-              DwindleDesk on Base Sepolia
-            </a>
-            {" · "}
-            <a className="underline" href={addressUrl(chains.unichain.explorer, chains.unichain.desk)} target="_blank" rel="noreferrer">
-              DwindleDesk on Unichain Sepolia
-            </a>
-          </p>
-          <p>Testnet only, unaudited. Demo bids from the project&apos;s own wallets are labelled as such in the repository.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

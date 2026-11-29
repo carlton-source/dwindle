@@ -82,6 +82,30 @@ export async function waitForReceipt(key: ChainKey, hash: Hex): Promise<void> {
   if (r.status !== "success") throw new WalletError("The transaction reverted on chain.");
 }
 
+export type NewSale = { supply: bigint; startPrice: bigint; floorPrice: bigint; decayPerSecond: bigint; startTime: bigint; reclaimAfter: bigint };
+
+/** Sends createSale on `key`; returns the transaction hash. */
+export async function sendCreateSale(key: ChainKey, from: Hex, p: NewSale): Promise<Hex> {
+  const provider_ = provider();
+  if (!provider_) throw new WalletError("No browser wallet found.");
+  const data = encodeFunctionData({ abi: deskAbi, functionName: "createSale", args: [p] });
+  try {
+    return (await provider_.request({ method: "eth_sendTransaction", params: [{ from, to: chains[key].desk, data }] })) as Hex;
+  } catch (e) {
+    throw asWalletError(e);
+  }
+}
+
+/** Waits for createSale to land and returns the new sale id from its SaleCreated log. */
+export async function waitForSale(key: ChainKey, hash: Hex): Promise<Hex> {
+  const client = createPublicClient({ transport: http(chains[key].rpc) });
+  const r = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
+  if (r.status !== "success") throw new WalletError("createSale reverted on chain. Check the numbers and try again.");
+  const [created] = parseEventLogs({ abi: deskAbi, eventName: "SaleCreated", logs: r.logs });
+  if (!created) throw new WalletError("The transaction landed but created no sale.");
+  return toHex(created.args.saleId, { size: 32 });
+}
+
 export async function waitForBid(key: ChainKey, txHash: Hex): Promise<PlacedBid> {
   const client = createPublicClient({ transport: http(chains[key].rpc) });
   const receipt = await client.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });

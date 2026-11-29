@@ -61,7 +61,7 @@ type PlacedArgs = { bidId?: bigint; bidder?: Hex; paid?: bigint; placedAt?: bigi
 type SettledArgs = { bidId?: bigint; filled?: boolean; serial?: bigint };
 type BidArgs = { bidId?: bigint; serial?: bigint };
 
-const clients = {
+export const clients = {
   base: createPublicClient({ transport: http(chains.base.rpc, { timeout: 12_000, retryCount: 2 }) }),
   unichain: createPublicClient({ transport: http(chains.unichain.rpc, { timeout: 12_000, retryCount: 2 }) }),
   lasna: createPublicClient({ transport: http(lasna.rpc, { timeout: 12_000, retryCount: 2 }) }),
@@ -126,6 +126,7 @@ export async function readSale(
     unichain: chains.unichain.deployBlock,
     lasna: lasna.deployBlock,
   },
+  bidLimit = 50,
 ): Promise<SaleView | ReadError> {
   const readAt = new Date().toISOString();
   try {
@@ -276,7 +277,7 @@ export async function readSale(
       },
       state: { base: SALE_STATE[saleBase.state] ?? "none", unichain: SALE_STATE[saleUni.state] ?? "none" },
       notes,
-      bids: ordered.slice(0, 50).map((r) => {
+      bids: ordered.slice(0, bidLimit).map((r) => {
         const { placedBlock, ...row } = r;
         void placedBlock;
         return row;

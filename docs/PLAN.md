@@ -36,8 +36,8 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 - [x] Sell-out closes the sale on both chains; late bids refused at the desk — E-11
 - [x] Reclaim button on the page (contract path tested in E-7; UI built, not yet exercised with a real wallet)
 - [ ] Reclaim demonstrated live: a bid left unsettled past its window, taken back on chain — done when a reclaim tx hash is in docs/evidence/
-- [ ] Public serial audit: a script and a page that rebuild serials 1..sold from both chains' mints and show no gaps or repeats — done when the page shows the check for a sale and links every mint
-- [ ] Create-a-sale route (D-006): a launch team starts a two-chain sale from the page — done when a sale created from the deployed page opens on both chains
+- [x] Public serial audit: `/audit/[saleId]` and `node contracts/script/audit.mjs <saleId>` (independent of the site) rebuild serials from Lasna's decisions and both chains' `ownerOf`; both PASS on Sale No. 4 (30/30) and Sale No. 5 — E-12
+- [ ] Create-a-sale route (D-006): built (`/create` → `/sale/[saleId]`, waits while Reactive opens it); not yet exercised with a real wallet — done when a sale created from the deployed page opens on both chains
 - [ ] Browser-wallet bid by a real person on the deployed page (from M1) — done when an outside wallet's bid shows decided → settled
 
 ### M3 · UI pass

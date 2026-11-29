@@ -198,7 +198,10 @@ function Audit({ view }: { view: SaleView }) {
         ? `Serials ${serial(1)}–${serial(view.sold)}: no gaps, no repeats, each on one chain`
         : `Check failed: Lasna counts ${view.sold} sold, the sheet shows ${taken.length}`}
       {settling > 0 ? ` · ${settling} settling` : ""}
-      {voided > 0 ? ` · ${voided} voided (reclaimed first)` : ""}
+      {voided > 0 ? ` · ${voided} voided (reclaimed first)` : ""}{" "}
+      <a href={`/audit/${view.saleId}`} className="font-sans whitespace-nowrap underline">
+        Check every serial on both chains
+      </a>
     </p>
   );
 }
@@ -373,7 +376,11 @@ function BidPanel({ view, price, now }: { view: SaleView; price: bigint; now: nu
         disabled={busy || !open}
         className="mt-4 min-h-12 w-full rounded-md bg-accent px-4 text-body font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {!open ? "This sale is closed" : busy ? step.text : account ? `Bid for 1 lot on ${chains[chain].short}` : "Connect wallet and bid"}
+        {!open
+          ? view.closed || view.state[chain] === "closed"
+            ? "Sold out: this sale is closed"
+            : `Opening on ${chains[chain].name}…`
+          : busy ? step.text : account ? `Bid for 1 lot on ${chains[chain].short}` : "Connect wallet and bid"}
       </button>
       <p className="mt-3 text-body text-text-muted lg:text-small">
         Testnet ETH only. If the sheet sells out first, your ETH comes back on {chains[chain].name}. If nothing settles in{" "}
