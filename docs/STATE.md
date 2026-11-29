@@ -3,8 +3,8 @@ _Last verified: 2026-11-29 ~10:30 UTC at the foundation commit_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
 **Milestone:** M0 · Rigged, **late** (checkpoint was 2026-11-28 13:51 UTC) → M1 · Walking skeleton (checkpoint 2026-11-30 23:54 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** finish M0: import carlton-source/dwindle into Carlton's Vercel and confirm the production URL serves the thesis without JS; then capture the design bar and lock the direction (`docs/PLAN.md` M0 items).
-**Blocked on:** the user: importing the repo in Carlton's Vercel (the CLI on this machine is logged in as another account).
+**Next action:** finish M0: capture the design bar (3–5 best-in-class auction / launch / settlement interfaces) and lock the direction with `impeccable shape` (`docs/PLAN.md` M0 items). Then M1 contracts v1.
+**Blocked on:** nothing.
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
@@ -21,7 +21,7 @@ _Last verified: 2026-11-29 ~10:30 UTC at the foundation commit_
 | Spike BidDesk (frozen) | Base Sepolia 84532 | 0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1 | 2026-11-28 |
 | Spike BidDesk (frozen) | Unichain Sepolia 1301 | 0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1 | 2026-11-28 |
 | Repo | GitHub | https://github.com/carlton-source/dwindle (public) · CI green (E-5) | 2026-11-29 |
-| Web app | — | not deployed | — |
+| Web app (starter floor, placeholder signature) | Vercel production, auto-deploys from main | https://dwindle-weld.vercel.app | 2026-11-29 |
 
 Balances (2026-11-28, deployer): ~47.4 lREACT on Lasna, ~0.24 ETH on each of Base / Unichain Sepolia, ~0.2 ETH on Sepolia.
 
