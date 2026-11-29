@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { addressUrl, chains, lasna } from "@/lib/deployment";
+import { addressUrl, chains, featuredSale, lasna } from "@/lib/deployment";
 import site from "@/lib/site.json";
 
-export function SiteHeader({ current }: { current: "sale" | "audit" | "create" }) {
-  const item = (href: string, label: string, key: typeof current) => (
+type Page = "sale" | "audit" | "create";
+
+export function SiteHeader({ current }: { current?: Page }) {
+  const item = (href: string, label: string, key: Page) => (
     <Link
       href={href}
       aria-current={current === key ? "page" : undefined}
@@ -18,8 +20,9 @@ export function SiteHeader({ current }: { current: "sale" | "audit" | "create" }
         <Link href="/" className="inline-flex min-h-11 items-center text-h3 font-bold tracking-tight">
           {site.name}
         </Link>
-        <nav aria-label="Main" className="flex gap-5">
+        <nav aria-label="Main" className="flex flex-wrap gap-x-5">
           {item("/", "Live sale", "sale")}
+          {item(`/audit/${featuredSale.saleId}`, "Serial audit", "audit")}
           {item("/create", "Create a sale", "create")}
         </nav>
         <span className="ml-auto hidden text-label opacity-80 md:inline">Testnets: Base Sepolia · Unichain Sepolia · Reactive Lasna</span>

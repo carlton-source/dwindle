@@ -28,6 +28,7 @@
 
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-overpass-mono), ui-monospace, monospace;
+  --font-display: var(--font-bodoni), "Didot", serif; /* engraved banknote lettering: headlines and sale numbers only */
 
   /* Colour: semantic names; the world's names in comments. */
   --color-surface: oklch(0.945 0.009 160); /* security paper */
@@ -40,11 +41,11 @@
   --color-divider: oklch(0.86 0.012 162); /* hairlines only */
   --color-accent: oklch(0.52 0.2 24); /* numbering-machine red: serials and the bid action only */
   --color-accent-strong: oklch(0.46 0.19 24);
-  --color-base: oklch(0.53 0.17 258); /* Base underprint */
-  --color-unichain: oklch(0.55 0.22 350); /* Unichain underprint */
+  --color-base: #0000ff; /* Base brand blue (brand kit); marks, fills and rules, 8.6:1 on paper */
+  --color-unichain: #f50db4; /* Unichain brand pink (brand kit); marks and fills only, never small text (3.5:1) */
   --color-success: oklch(0.45 0.1 160);
-  --color-warning: oklch(0.5 0.11 70); /* refunds and reclaims: money coming back */
-  --color-danger: oklch(0.5 0.19 27);
+  --color-warning: oklch(0.5 0.1 88); /* ochre: refunds and reclaims, money coming back */
+  --color-danger: oklch(0.45 0.13 38); /* brick: a failure; darker and duller than the serial red, far from the refund ochre */
 
   /* Layout */
   --container-page: 80rem;
@@ -58,10 +59,6 @@
 
   body {
     background-color: var(--color-surface);
-    /* guilloche underprint: a fine tint behind everything, never a frame */
-    background-image:
-      repeating-radial-gradient(circle at 12% 28%, oklch(0.255 0.035 172 / 0.035) 0 1px, transparent 1px 7px),
-      repeating-radial-gradient(circle at 88% 74%, oklch(0.255 0.035 172 / 0.025) 0 1px, transparent 1px 9px);
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-body);
@@ -86,7 +83,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-text);
     outline-offset: 2px;
   }
 
@@ -103,37 +100,90 @@
 }
 
 @layer components {
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-optical-sizing: auto;
+  }
+
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums slashed-zero;
     font-feature-settings: "tnum" 1, "zero" 1;
   }
 
-  /* A sold note carries its chain's underprint as a fine-line tint. */
+  /* A sold note carries its chain's underprint: fine-line guilloche waves, as on banknote paper. The two chains use
+     different line figures (Base: parallel waves; Unichain: crossed waves), so chain is never told by colour alone. */
   .underprint-base {
-    background-image: repeating-linear-gradient(135deg, oklch(0.53 0.17 258 / 0.16) 0 1.5px, transparent 1.5px 5px);
+    background-color: rgb(0 0 255 / 0.07);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 2C4 0 8 0 12 2S20 4 24 2M0 6C4 4 8 4 12 6S20 8 24 6' fill='none' stroke='%230000FF' stroke-opacity='.4' stroke-width='.75'/%3E%3C/svg%3E");
+    background-size: 24px 8px;
   }
   .underprint-unichain {
-    background-image: repeating-linear-gradient(45deg, oklch(0.55 0.22 350 / 0.16) 0 1.5px, transparent 1.5px 5px);
+    background-color: rgb(245 13 180 / 0.08);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 20 10'%3E%3Cpath d='M0 5C5 0 5 0 10 5S15 10 20 5M0 5C5 10 5 10 10 5S15 0 20 5' fill='none' stroke='%23F50DB4' stroke-opacity='.5' stroke-width='.75'/%3E%3C/svg%3E");
+    background-size: 20px 10px;
   }
 
-  /* The signature move: the numbering machine strikes when a fill settles. */
+  /* Numbers inside running text: the sans face with tabular figures (the mono is for tables, serials and prices). */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The signature move: the numbering machine strikes when a fill settles. The serial is there, in full ink, from the
+     first frame; the press drives it down onto the paper, the ink bleeds for an instant, then sets. */
   @keyframes stamp {
     0% {
-      transform: scale(1.6);
-      opacity: 0;
-      filter: blur(2px);
+      transform: scale(1.25);
+      text-shadow: 0 0 0 transparent;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
     }
-    55% {
+    28% {
       transform: scale(0.94);
-      opacity: 1;
-      filter: blur(0);
+      text-shadow:
+        0 0 2px oklch(0.52 0.2 24 / 0.95),
+        0 0 7px oklch(0.52 0.2 24 / 0.55);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    70% {
+      transform: scale(1);
+      text-shadow: 0 0 2px oklch(0.52 0.2 24 / 0.35);
     }
     100% {
       transform: scale(1);
+      text-shadow: 0 0 0 transparent;
     }
   }
+  /* the note under the press darkens for the moment of contact */
+  @keyframes press {
+    0%,
+    100% {
+      filter: none;
+    }
+    25% {
+      filter: brightness(0.9) saturate(1.3);
+    }
+  }
+  /* the live dot: one quiet flash per successful read */
+  @keyframes read-flash {
+    0% {
+      opacity: 0.25;
+      transform: scale(0.6);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .read-flash {
+    animation: read-flash 600ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  }
+
   .stamp-in {
-    animation: stamp 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+    animation: stamp 420ms linear both;
+  }
+  .press-in {
+    animation: press 320ms ease-out both;
   }
 }

@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Overpass_Mono, Public_Sans } from "next/font/google";
+import { Bodoni_Moda, Overpass_Mono, Public_Sans } from "next/font/google";
 import site from "@/lib/site.json";
 import "./globals.css";
 
 const sans = Public_Sans({ subsets: ["latin"], variable: "--font-public-sans", display: "swap" });
+const display = Bodoni_Moda({ subsets: ["latin"], variable: "--font-bodoni", display: "swap" });
 const mono = Overpass_Mono({ subsets: ["latin"], variable: "--font-overpass-mono", display: "swap" });
 
 // Absolute URLs for the link-preview image: production, each Vercel preview, and locally.
@@ -23,8 +24,8 @@ export const viewport: Viewport = { themeColor: site.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="antialiased">{children}</body>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${display.variable}`}>
+      <body className="flex min-h-dvh flex-col antialiased [&>main]:w-full [&>main]:flex-1">{children}</body>
     </html>
   );
 }

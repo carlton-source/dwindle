@@ -10,5 +10,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ saleId: string
   }
   const from = saleId.toLowerCase() === featuredSale.saleId ? featuredSale.fromBlock : undefined;
   const view = await readSale(saleId as `0x${string}`, from);
-  return Response.json(view, { status: "error" in view ? 502 : 200, headers: { "cache-control": "no-store" } });
+  // Not registered on Lasna yet is an answer (404: a sale that is opening, or no sale); anything else is an RPC failure.
+  const status = !("error" in view) ? 200 : view.error.includes("not registered") ? 404 : 502;
+  return Response.json(view, { status, headers: { "cache-control": "no-store" } });
 }

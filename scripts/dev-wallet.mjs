@@ -44,6 +44,7 @@ const handle = async ({ method, params = [] }) => {
       return client.sendTransaction({
         chain: { id: chainId, name: String(chainId), nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 }, rpcUrls: { default: { http: [rpcs[chainId]] } } },
         to: tx.to, data: tx.data, value: tx.value ? BigInt(tx.value) : 0n,
+        gas: 400_000n, // a fixed limit skips estimation, like a wallet whose user confirms quickly
       });
     }
     default:

@@ -58,3 +58,8 @@ touching an integration.
 | DEPLOYER_ADDRESS / DEPLOYER_PRIVATE_KEY | Deploys and funds everything; testnet only | generated 2026-11-27, in `.env` |
 | BIDDER_1..4_ADDRESS / _PRIVATE_KEY | Burst-harness bidders (our own wallets; disclose as ours) | generated 2026-11-27, in `.env` |
 | SEPOLIA_RPC, BASE_SEPOLIA_RPC, UNICHAIN_SEPOLIA_RPC, LASNA_RPC | RPC endpoints | public, listed above |
+
+## Brand marks (verified 2026-11-29)
+- Base: "The Square", `logo/TheSquare/Digital/Base_square_blue.svg` in github.com/base/brand-kit; brand blue `#0000FF`.
+- Unichain: "Unichain Icon - Vibrant.svg" in the brand kit zip at unichain.org/brand-kit (`/assets/zip/unichain-brand-kit.zip`); primary pink `#F50DB4`.
+- Both paths are inlined unchanged in `src/components/chain.tsx`. Trap: extracting `d="…"` with a loose regex matches `id="Layer_1"` in the Base file; match `<path … d="`.

@@ -106,6 +106,23 @@ export async function waitForSale(key: ChainKey, hash: Hex): Promise<Hex> {
   return toHex(created.args.saleId, { size: 32 });
 }
 
+/** Gas one bid used on either desk (measured on Base and Unichain Sepolia, 2026-11-29). */
+export const BID_GAS = 174_133n;
+
+/** An estimate of a bid's network fee: the chain's gas price now times a bid's measured gas. */
+export async function bidFee(key: ChainKey): Promise<bigint> {
+  const client = createPublicClient({ transport: http(chains[key].rpc) });
+  return (await client.getGasPrice()) * BID_GAS;
+}
+
+/** Reads the sale's state on `key` right before signing, so a sale that just sold out is never bid into blind. */
+export async function assertOpen(key: ChainKey, saleId: Hex): Promise<void> {
+  const client = createPublicClient({ transport: http(chains[key].rpc) });
+  const sale = await client.readContract({ address: chains[key].desk, abi: deskAbi, functionName: "sale", args: [BigInt(saleId)] });
+  if (sale.state === 3) throw new WalletError(`This sale sold out a moment ago and ${chains[key].name} has closed it. Nothing was sent.`);
+  if (sale.state !== 2) throw new WalletError(`This sale isn't open on ${chains[key].name} yet. Nothing was sent; try again in a few seconds.`);
+}
+
 export async function waitForBid(key: ChainKey, txHash: Hex): Promise<PlacedBid> {
   const client = createPublicClient({ transport: http(chains[key].rpc) });
   const receipt = await client.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });
@@ -121,11 +138,20 @@ export async function waitForBid(key: ChainKey, txHash: Hex): Promise<PlacedBid>
   };
 }
 
-export class WalletError extends Error {}
+export class WalletError extends Error {
+  /** True when the person declined in their wallet: not a failure, nothing was sent. */
+  cancelled = false;
+}
 
 function asWalletError(e: unknown): WalletError {
   const code = (e as { code?: number }).code;
-  if (code === 4001) return new WalletError("You cancelled in the wallet. Nothing was sent.");
+  if (code === 4001) {
+    const w = new WalletError("You cancelled in the wallet. Nothing was sent.");
+    w.cancelled = true;
+    return w;
+  }
   const msg = (e as { message?: string }).message ?? String(e);
+  if (/revert/i.test(msg)) return new WalletError("The chain refused this transaction (the sale may have just sold out or closed). Nothing was taken.");
+  if (/insufficient funds/i.test(msg)) return new WalletError("Not enough testnet ETH in this wallet for the bid and its gas.");
   return new WalletError(msg.split("\n")[0]);
 }

@@ -61,3 +61,14 @@ export const featuredSale = {
 export const txUrl = (explorer: string, hash: string) => `${explorer}/tx/${hash}`;
 export const lotUrl = (explorer: string, desk: string, tokenId: string) => `${explorer}/nft/${desk}/${tokenId}`;
 export const addressUrl = (explorer: string, addr: string) => `${explorer}/address/${addr}`;
+
+/** The project's own testnet wallets (deployer and the four demo bidders). Bids from them are labelled "demo" on the page. */
+export const demoWallets = new Set(
+  [
+    "0xC6F474c67017C183174Df09a0081969C4FBe08F8",
+    "0x2a4076506075ebAD3137dB6e8C7f8284c6aB5771",
+    "0x19784e1b05240F203D45526d3DdCeeD921E6Ef10",
+    "0x4635849CC662A052577350B394253179ce54EcB5",
+    "0x444D4deACddb4E19747cF9193DBf8a898701D0b3",
+  ].map((a) => a.toLowerCase()),
+);

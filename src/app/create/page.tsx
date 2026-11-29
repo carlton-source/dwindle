@@ -11,7 +11,7 @@ export default function CreatePage() {
     <>
       <SiteHeader current="create" />
       <main className="mx-auto max-w-page px-4 pt-6 pb-12 sm:px-6 sm:pt-8">
-        <h1 className="text-h1 font-bold tracking-tight text-balance">Create a two-chain sale</h1>
+        <h1 className="display text-h1 text-balance">Create a two-chain sale</h1>
         <p className="mt-2 max-w-[65ch] text-body text-pretty text-text-muted">
           You create it on one chain. Reactive Lasna registers it and opens it on the other with the same numbers, usually
           within a few seconds. From then on, one count decides every bid from both chains.
