@@ -24,7 +24,7 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 - [x] Design direction locked: The Uncut Sheet (D-007), direction contract in `.impeccable/surfaces/src-app-page-tsx.md`, token names in AGENTS.md; the CSS tokens land with the first M1 UI commit
 
 ### M1 · Walking skeleton
-- [ ] Contracts v1 (high effort): `DwindleDesk` (L2) with a per-second price curve computed from `block.timestamp`, excess refunded at bid time, settlement carrying the unit serial, a reclaim after timeout, and the six lint findings from the spike fixed; `DwindleBook` (Lasna) with the global count, duplicate guard, and serial-numbered fills. Done when `forge test` covers every failure path in AGENTS.md rule 5 and the contract gate is green.
+- [x] Contracts v1: `DwindleDesk` (per-second price, NFT lot per serial, escrow in a separate `DwindleVault`, reclaim after timeout, late fills voided, sale creation carried across by the book) and `DwindleBook` (one count per sale, duplicate guard, serial-numbered fills, sold-out closes both desks). 19 unit + fuzz tests and 4 invariants (256 runs × 500 calls) green; spike lint findings fixed — E-7
 - [ ] Deploy v1 to Lasna + Base Sepolia + Unichain Sepolia; addresses in `docs/evidence/` and CONTEXT. Done when one scripted bid on each chain completes the loop with hashes captured.
 - [ ] Chain read layer for the app (server-rendered last state + live updates), every value linked to its tx or read. Done when the page renders the book's `sold`/cap from Lasna with JS disabled.
 - [ ] Serial roll, three variants on real data; keep the strongest. Done when the chosen variant is committed and the other two are in `internal/design/`.

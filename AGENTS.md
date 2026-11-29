@@ -51,6 +51,7 @@ Looked up on 2026-11-29, never from memory. Re-check before any upgrade.
 | solc | 0.8.39 (newest release). The spike was deployed with 0.8.30. |
 | forge-std | v1.17.0 (submodule) |
 | reactive-lib-omni | v0.1.0 = 3ade0dcf (submodule). SYSTEM `0x8888…8888`, `requestCallbackV_1_0`. |
+| OpenZeppelin Contracts | v5.7.0 = cab19933 (submodule): `ERC721`, `ReentrancyGuardTransient` |
 
 ## Rules
 

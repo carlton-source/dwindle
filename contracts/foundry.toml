@@ -21,3 +21,6 @@ line_length = 120
 # src/spike/ is frozen: it is the exact source of the deployed spike evidence (docs/evidence/spike/).
 # Its six findings are fixed in the real contracts, which lint with --deny warnings (D-005).
 ignore = ["src/spike/**"]
+# block-timestamp: the price falls per second and the event rules require timestamps (not block counts) for timers
+# (Base Sepolia makes 5 blocks per second). Second-level validator skew is accepted and stated in the README.
+exclude_lints = ["block-timestamp"]
