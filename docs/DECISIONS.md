@@ -67,3 +67,8 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** The first two v2 bursts reported "missing" bids. Diagnosis: the book closes both desks at sell-out, so bids that land afterwards revert at the desk with `SaleNotActive` (correct behaviour: no ETH taken, gas only). It was first misread as Base dropping out-of-order nonces, and the harness was briefly changed to send per bidder in nonce order; that was reverted.
 **Decision:** The harness reads every sent transaction's receipt and checks that each one either placed a bid or was refused after that chain's `SaleClosed`.
 
+## D-014 · Read path v2: Lasna decisions + contract state, L2 logs only for a recent window · 2026-11-29 · accepted · supersedes D-011
+**Context:** On 2026-11-29 publicnode's Unichain Sepolia RPC began returning "pruned history unavailable" for logs only ~11k blocks old (about 3 hours), so every page for a non-featured sale failed with "RPC Request failed". sepolia.unichain.org keeps history but caps getLogs at 1,000 blocks; thirdweb caps response size; ankr needs a key (E-14).
+**Decision:** The read layer takes every bid of a sale from Reactive Lasna's `Decision` log (complete history: chain, bid id, serial, and the original bid tx hash). Each bid's current state comes from the desks' `bids()` via Multicall3 (no history needed). L2 logs are read only for a recent window (Base: 15k blocks on publicnode; Unichain: 3k blocks in 1,000-block pages on sepolia.unichain.org), for settlement hashes and timings. Older settled lots link to the lot's NFT page on the explorer instead of the settlement tx.
+**Consequences:** Reads stay bounded as sales age. "Settled in N s" is shown only for recent bids.
+

@@ -1,11 +1,12 @@
 import { parseAbi } from "viem";
 
-// Mirrors contracts/src/DwindleDesk.sol and contracts/src/DwindleBook.sol (v1, commit de7b19f).
+// Mirrors contracts/src/DwindleDesk.sol and contracts/src/DwindleBook.sol (v2, commit bfa2464).
 export const deskAbi = parseAbi([
   "struct SaleParams { uint256 supply; uint256 startPrice; uint256 floorPrice; uint256 decayPerSecond; uint256 startTime; uint256 reclaimAfter; }",
   "struct Sale { SaleParams p; address seller; uint64 saleNo; uint8 state; bool origin; uint256 proceeds; }",
   "function sale(uint256 saleId) view returns (Sale)",
   "function ownerOf(uint256 tokenId) view returns (address)",
+  "function nextBidId() view returns (uint256)",
   "function priceNow(uint256 saleId) view returns (uint256)",
   "function bids(uint256 bidId) view returns (address bidder, uint256 saleId, uint256 paid, uint256 placedAt, uint8 state)",
   "function bid(uint256 saleId) payable returns (uint256 bidId)",

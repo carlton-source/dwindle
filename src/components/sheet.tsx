@@ -2,23 +2,26 @@ import type { Note } from "@/lib/read-sale";
 import { chains, lasna, txUrl } from "@/lib/deployment";
 import { serial } from "@/lib/format";
 
-// The signature component: the whole supply as one uncut press sheet, every unit visible at once. A note is decided
-// on Lasna first (serial in outline), then stamped when its lot is minted on the buyer's chain (serial inked, chain
-// underprint, chain letter). Chosen from three variants on live data (internal/design/sheet-variants/).
+export const chainLetter = { base: "B", unichain: "U" } as const;
+
+// The signature component: the whole supply as one uncut press sheet. Notes meet at hairline cut lines, as on a
+// printed sheet before cutting. A note is decided on Lasna first (serial in outline), then stamped when its lot is
+// minted on the buyer's chain (serial inked in numbering-machine red over that chain's underprint).
 export function Sheet({ notes, fresh }: { notes: Note[]; fresh: ReadonlySet<number> }) {
   const width = Math.max(3, String(notes.length).length);
   return (
-    <ol aria-label="The sheet: one note per unit, numbered" className="grid grid-cols-10 gap-1 sm:grid-cols-20 lg:grid-cols-10 xl:grid-cols-20">
+    <ol
+      aria-label="The sheet: one note per unit, numbered"
+      className="grid grid-cols-10 gap-px overflow-hidden rounded-[4px] border border-border bg-divider sm:grid-cols-20 lg:grid-cols-10 xl:grid-cols-20"
+    >
       {notes.map((n) => (
-        <li key={n.serial}>
+        <li key={n.serial} className="bg-surface-raised">
           <NoteCell n={n} width={width} fresh={fresh.has(n.serial)} />
         </li>
       ))}
     </ol>
   );
 }
-
-export const chainLetter = { base: "B", unichain: "U" } as const;
 
 function NoteCell({ n, width, fresh }: { n: Note; width: number; fresh: boolean }) {
   const s = serial(n.serial, width);
@@ -36,24 +39,22 @@ function NoteCell({ n, width, fresh }: { n: Note; width: number; fresh: boolean 
   const body = (
     <span
       className={[
-        "relative flex h-10 flex-col items-center justify-center gap-0.5 rounded-[3px] border sm:h-11",
-        n.state === "unsold" ? "border-divider bg-surface-raised" : "",
-        n.state === "decided" ? `border-dashed border-border bg-surface-raised ${tint}` : "",
-        n.state === "settled" ? `border-border bg-surface-raised ${tint}` : "",
-        n.state === "voided" ? "border-dashed border-border bg-surface-raised" : "",
+        "relative flex h-10 flex-col items-center justify-center gap-0.5 sm:h-11",
+        n.state === "settled" ? tint : "",
+        n.state === "decided" ? `${tint} outline outline-1 -outline-offset-[3px] outline-dashed outline-accent/60` : "",
       ].join(" ")}
     >
       {n.state !== "unsold" && (
-        <span aria-hidden className="text-label leading-none font-bold text-text">
-          {n.state === "voided" ? "×" : n.chain ? chainLetter[n.chain] : ""}
+        <span aria-hidden className="text-label leading-none font-semibold text-text">
+          {n.state === "voided" ? "Void" : n.chain ? chainLetter[n.chain] : ""}
         </span>
       )}
       <span
         className={[
-          "num text-label leading-none font-bold",
-          n.state === "unsold" ? "text-text-muted" : "text-accent",
+          "num text-label leading-none",
+          n.state === "unsold" ? "text-text-muted/80" : "font-bold text-accent",
           n.state === "decided" ? "[-webkit-text-stroke:0.75px_var(--color-accent)] [color:transparent]" : "",
-          n.state === "voided" ? "text-text-muted line-through" : "",
+          n.state === "voided" ? "font-normal text-text-muted line-through" : "",
           fresh ? "stamp-in" : "",
         ].join(" ")}
       >
@@ -69,7 +70,14 @@ function NoteCell({ n, width, fresh }: { n: Note; width: number; fresh: boolean 
         ? txUrl(lasna.explorer, n.decisionTx)
         : null;
   return href ? (
-    <a href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className="block rounded-[3px]">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      title={label}
+      className="block transition-[filter] duration-150 hover:brightness-95 focus-visible:relative focus-visible:z-10"
+    >
       {body}
     </a>
   ) : (

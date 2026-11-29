@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
 import { auditSale } from "@/lib/audit";
@@ -32,6 +33,7 @@ export default function AuditPage({ params }: { params: Promise<{ saleId: string
 
 async function AuditResult({ params }: { params: Promise<{ saleId: string }> }) {
   const { saleId } = await params;
+  await connection();
   if (!/^0x[0-9a-fA-F]{64}$/.test(saleId)) {
     return <p role="alert" className="mt-8 text-body text-danger">That isn&apos;t a sale id. A sale id is 32 bytes of hex.</p>;
   }

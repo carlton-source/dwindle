@@ -15,6 +15,10 @@ export const chains = {
     walletRpc: "https://sepolia.base.org",
     explorer: "https://sepolia.basescan.org",
     logRange: 45_000n,
+    // Recent settlement logs only (D-014): publicnode keeps Base logs; ~50 min of 200 ms blocks.
+    recentRpc: "https://base-sepolia-rpc.publicnode.com",
+    recentBlocks: 15_000n,
+    recentRange: 15_000n,
     desk: "0x723eD1731767F151cF83d1fd090CbCA18d03DDc3",
     deployBlock: 65_145_361n,
   },
@@ -27,6 +31,10 @@ export const chains = {
     walletRpc: "https://sepolia.unichain.org",
     explorer: "https://sepolia.uniscan.xyz",
     logRange: 45_000n,
+    // publicnode prunes Unichain logs within hours (E-14); Unichain's own RPC keeps them, 1,000 blocks per call.
+    recentRpc: "https://sepolia.unichain.org",
+    recentBlocks: 3_000n,
+    recentRange: 1_000n,
     desk: "0x723eD1731767F151cF83d1fd090CbCA18d03DDc3",
     deployBlock: 69_098_517n,
   },
@@ -51,4 +59,5 @@ export const featuredSale = {
 } as const;
 
 export const txUrl = (explorer: string, hash: string) => `${explorer}/tx/${hash}`;
+export const lotUrl = (explorer: string, desk: string, tokenId: string) => `${explorer}/nft/${desk}/${tokenId}`;
 export const addressUrl = (explorer: string, addr: string) => `${explorer}/address/${addr}`;

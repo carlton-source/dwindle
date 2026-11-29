@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Hex } from "viem";
-import { chains, lasna, txUrl, type ChainKey } from "@/lib/deployment";
-import { eth, seconds, serial, shortHex, utc, utcDay } from "@/lib/format";
+import { addressUrl, chains, lasna, lotUrl, txUrl, type ChainKey } from "@/lib/deployment";
+import { eth, serial, shortHex, utcDay } from "@/lib/format";
 import { priceAt, type BidRow, type SaleView } from "@/lib/read-sale";
 import { connect, sendBid, sendReclaim, switchTo, waitForBid, waitForReceipt, WalletError, type PlacedBid } from "@/lib/wallet";
-import { Sheet } from "./sheet";
+import { chainLetter, Sheet } from "./sheet";
 
 const POLL_MS = 2000;
 const STALE_MS = 15_000;
@@ -20,7 +20,6 @@ export function SaleBoard({ initial }: { initial: SaleView }) {
   const [fresh, setFresh] = useState<ReadonlySet<number>>(new Set());
   const prevSettled = useRef(new Set(initial.notes.filter((n) => n.state === "settled").map((n) => n.serial)));
 
-  // Live reads: every 2 s while the tab is visible.
   useEffect(() => {
     let stop = false;
     let timer: ReturnType<typeof setTimeout>;
@@ -36,7 +35,7 @@ export function SaleBoard({ initial }: { initial: SaleView }) {
             setFresh(new Set(newly));
             setView(v);
             setReadOk(true);
-            setLastGood(Date.now());
+            setLastGood(Date.parse(v.readAt));
           } else if (!stop) setReadOk(false);
         } catch {
           if (!stop) setReadOk(false);
@@ -51,441 +50,514 @@ export function SaleBoard({ initial }: { initial: SaleView }) {
     };
   }, [initial.saleId]);
 
-  // The price is a pure function of the second: tick it locally with the contract's formula.
   useEffect(() => {
     const id = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
     return () => clearInterval(id);
   }, []);
 
   const price = priceAt(view.params, now);
-  const stale = !readOk && now * 1000 - lastGood > STALE_MS;
+  const age = Math.max(0, now - Math.floor(lastGood / 1000));
+  const stale = !readOk && age * 1000 > STALE_MS;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[18rem_minmax(0,1fr)_18rem] lg:items-start">
-      <div className="contents lg:flex lg:flex-col lg:gap-4">
-        <PriceNow view={view} price={price} />
-        <SaleFacts view={view} now={now} />
-      </div>
-      <section
-        aria-labelledby="sheet-title"
-        className="order-3 rounded-lg border border-divider bg-surface-raised/80 p-4 sm:p-5 lg:order-none"
-      >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="sheet-title" className="text-h2 font-semibold">
-            Sale No. {view.saleNo} · one sheet, two chains
-          </h2>
-          <p className="num text-small">
-            <span className="font-bold">{view.sold}</span> / {view.supply} sold
-          </p>
-        </div>
-        <div className="mt-4">
-          <Sheet notes={view.notes} fresh={fresh} />
-        </div>
-        <Legend />
-        <Audit view={view} />
-        <FillsTable bids={view.bids} />
-        <ReadStamp view={view} stale={stale} />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6">
+      <section aria-labelledby="sheet-title" className="order-2 lg:order-none">
+        <SheetPanel view={view} fresh={fresh} age={age} stale={stale} />
       </section>
-      <BidPanel view={view} price={price} now={now} />
+      <aside aria-labelledby="buy-title" className="order-1 lg:order-none">
+        <BuyPanel view={view} price={price} now={now} />
+      </aside>
     </div>
   );
 }
 
-// ------------------------------------------------------------------ price
+// ------------------------------------------------------------------ the sheet and its record
 
-function floorTime(p: SaleView["params"]) {
-  const start = BigInt(p.startPrice);
-  const floor = BigInt(p.floorPrice);
-  const decay = BigInt(p.decayPerSecond);
-  return p.startTime + Number((start - floor + decay - 1n) / decay);
-}
-
-/** First on every screen: the price of this second. */
-function PriceNow({ view, price }: { view: SaleView; price: bigint }) {
-  const p = view.params;
-  return (
-    <section aria-labelledby="price-title" className="order-1 rounded-lg border border-divider bg-surface-raised/80 p-4 sm:p-5 lg:order-none">
-      <h2 id="price-title" className="text-h3 font-semibold">
-        Price this second
-      </h2>
-      <p className="num mt-2 text-[clamp(1.75rem,1.6rem+0.6vw,1.875rem)] leading-none font-bold" aria-live="off">
-        {eth(price, 9)}
-        <span className="ml-1.5 text-small font-semibold">ETH</span>
-      </p>
-      <p className="mt-2 text-body text-text-muted lg:text-small">
-        Falls <span className="num text-text">{eth(BigInt(p.decayPerSecond), 9)} ETH</span> every second, to a floor of{" "}
-        <span className="num text-text">{eth(BigInt(p.floorPrice), 4)} ETH</span> on {utcDay(floorTime(p))}.
-      </p>
-    </section>
-  );
-}
-
-/** The curve and the sale's facts. Beside the price on desktop; after the sheet on phones. */
-function SaleFacts({ view, now }: { view: SaleView; now: number }) {
-  const p = view.params;
-  const start = BigInt(p.startPrice);
-  const floor = BigInt(p.floorPrice);
-  const floorAt = floorTime(p);
-  const progress = floorAt > p.startTime ? Math.min(1, Math.max(0, (now - p.startTime) / (floorAt - p.startTime))) : 1;
+function SheetPanel({ view, fresh, age, stale }: { view: SaleView; fresh: ReadonlySet<number>; age: number; stale: boolean }) {
   const origin = view.originChainId === chains.base.id ? chains.base : chains.unichain;
-  const rows: [string, React.ReactNode][] = [
-    ["Opened", <span key="o" className="num">{utcDay(p.startTime)}</span>],
-    ["Start price", <span key="s" className="num">{eth(start, 4)} ETH</span>],
-    ["Created on", origin.name],
-    ["Reclaim after", `${p.reclaimAfter / 60} minutes unsettled`],
-    ["Sold", <span key="d" className="tabular-nums">{view.counts.base} on Base · {view.counts.unichain} on Unichain</span>],
-    ["Bids returned", <span key="r" className="tabular-nums">{view.counts.refunded + view.counts.reclaimed}</span>],
-  ];
   return (
-    <section aria-labelledby="facts-title" className="order-4 rounded-lg border border-divider bg-surface-raised/80 p-4 sm:p-5 lg:order-none">
-      <h2 id="facts-title" className="text-h3 font-semibold">
-        The sale
-      </h2>
-      <svg viewBox="0 0 100 40" className="mt-3 h-20 w-full" role="img" aria-label={`Price falls from ${eth(start, 4)} to ${eth(floor, 4)} ETH; now ${Math.round(progress * 100)}% of the way`}>
-        <line x1="0" y1="39.5" x2="100" y2="39.5" stroke="var(--color-divider)" strokeWidth="0.5" />
-        <polyline points="0,2 100,36" fill="none" stroke="var(--color-text)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-        <circle cx={progress * 100} cy={2 + progress * 34} r="1.6" fill="var(--color-accent)" />
-      </svg>
-      <dl className="mt-3 text-body lg:text-small">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-3 border-t border-divider py-2">
-            <dt className="text-text-muted">{k}</dt>
-            <dd className="text-right">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <div className="rounded-lg border border-divider bg-surface-raised/85 p-4 shadow-[0_1px_2px_oklch(0.255_0.035_172/0.05)] sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div>
+          <h2 id="sheet-title" className="text-h2 font-semibold">
+            Sale No. {view.saleNo}
+          </h2>
+          <p className="mt-1 text-small text-text-muted">
+            Created on {origin.name} · opened {utcDay(view.params.startTime)} · reclaim after {view.params.reclaimAfter / 60} min
+          </p>
+        </div>
+        <LiveChip age={age} stale={stale} lasnaBlock={view.heads.lasna} />
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <p className="text-small text-text-muted">
+          <span className="block text-[clamp(2rem,1.7rem+1.2vw,2.75rem)] leading-none font-semibold tracking-tight text-text tabular-nums">
+            {view.sold}
+            <span className="text-text-muted"> / {view.supply}</span>
+          </span>
+          <span className="mt-1.5 block">lots sold, counted once on Reactive Lasna</span>
+        </p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-small" aria-label="Sold by chain">
+          <ChainCount k="base" n={view.counts.base} />
+          <ChainCount k="unichain" n={view.counts.unichain} />
+          <li className="flex items-center gap-1.5 whitespace-nowrap text-text-muted">
+            <span className="tabular-nums text-text">{view.counts.refunded + view.counts.reclaimed}</span> returned
+          </li>
+        </ul>
+      </div>
+
+      <div className="mt-4">
+        <Sheet notes={view.notes} fresh={fresh} />
+      </div>
+      <Audit view={view} />
+      <Fills bids={view.bids} saleId={view.saleId} saleNo={view.saleNo} />
+    </div>
   );
 }
 
-// ------------------------------------------------------------------ sheet furniture
-
-function Legend() {
+function ChainMark({ k, size = "sm" }: { k: ChainKey; size?: "sm" | "md" }) {
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-body text-text-muted lg:text-small" aria-label="How to read the sheet">
-      <li className="flex items-center gap-2">
-        <span aria-hidden className="underprint-base inline-flex size-4 items-center justify-center rounded-[2px] border border-border text-[0.6875rem] font-bold text-text">B</span>
-        Sold on Base Sepolia
-      </li>
-      <li className="flex items-center gap-2">
-        <span aria-hidden className="underprint-unichain inline-flex size-4 items-center justify-center rounded-[2px] border border-border text-[0.6875rem] font-bold text-text">U</span>
-        Sold on Unichain Sepolia
-      </li>
-      <li className="flex items-center gap-2">
-        <span aria-hidden className="inline-block size-4 rounded-[2px] border border-dashed border-border" />
-        Decided, settling
-      </li>
-      <li className="flex items-center gap-2">
-        <span aria-hidden className="inline-block size-4 rounded-[2px] border border-divider bg-surface-raised" />
-        Unsold
-      </li>
-    </ul>
+    <span
+      aria-hidden
+      className={`${k === "base" ? "underprint-base" : "underprint-unichain"} inline-flex shrink-0 items-center justify-center rounded-[3px] border border-border font-semibold text-text ${size === "md" ? "size-6 text-small" : "size-[1.125rem] text-label"}`}
+    >
+      {chainLetter[k]}
+    </span>
   );
 }
 
-/** Checks the sheet itself: serials 1..sold each decided exactly once, minted on at most one chain. */
-function Audit({ view }: { view: SaleView }) {
-  const taken = view.notes.filter((n) => n.state !== "unsold");
-  const contiguous = taken.length === view.sold && taken.every((n) => n.serial <= view.sold);
-  const voided = taken.filter((n) => n.state === "voided").length;
-  const settling = taken.filter((n) => n.state === "decided").length;
-  if (view.sold === 0) {
-    return <p className="mt-3 text-body text-text-muted lg:text-small">No unit sold yet. The first bid on either chain takes serial {serial(1)}.</p>;
-  }
+function ChainCount({ k, n }: { k: ChainKey; n: number }) {
   return (
-    <p className={`num mt-3 text-body lg:text-small ${contiguous ? "text-text" : "text-danger"}`}>
-      {contiguous
-        ? `Serials ${serial(1)}–${serial(view.sold)}: no gaps, no repeats, each on one chain`
-        : `Check failed: Lasna counts ${view.sold} sold, the sheet shows ${taken.length}`}
-      {settling > 0 ? ` · ${settling} settling` : ""}
-      {voided > 0 ? ` · ${voided} voided (reclaimed first)` : ""}{" "}
-      <a href={`/audit/${view.saleId}`} className="font-sans whitespace-nowrap underline">
-        Check every serial on both chains
-      </a>
+    <li className="flex items-center gap-1.5 whitespace-nowrap">
+      <ChainMark k={k} />
+      <span className="tabular-nums">{n}</span>
+      <span className="text-text-muted">on {chains[k].short}</span>
+    </li>
+  );
+}
+
+function LiveChip({ age, stale, lasnaBlock }: { age: number; stale: boolean; lasnaBlock: string }) {
+  return (
+    <p
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-small ${stale ? "border-warning/50 text-warning" : "border-divider text-text-muted"}`}
+      title={`Reactive Lasna block ${Number(lasnaBlock).toLocaleString("en-US")}`}
+    >
+      <span aria-hidden className="relative flex size-2">
+        {!stale && <span className="absolute inline-flex size-full rounded-full bg-success opacity-60 motion-safe:animate-ping" />}
+        <span className={`relative inline-flex size-2 rounded-full ${stale ? "bg-warning" : "bg-success"}`} />
+      </span>
+      {stale ? `Reconnecting · last read ${age} s ago` : `Live · read ${age < 2 ? "just now" : `${age} s ago`}`}
     </p>
   );
 }
 
-function FillsTable({ bids }: { bids: BidRow[] }) {
+/** A check on the sheet itself: serials 1..sold each decided once, on at most one chain. */
+function Audit({ view }: { view: SaleView }) {
+  const taken = view.notes.filter((n) => n.state !== "unsold");
+  const ok = taken.length === view.sold && taken.every((n) => n.serial <= view.sold);
+  const settling = taken.filter((n) => n.state === "decided").length;
+  const voided = taken.filter((n) => n.state === "voided").length;
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-small">
+      <p className={ok ? "text-text-muted" : "font-semibold text-danger"}>
+        {view.sold === 0
+          ? `No lot sold yet. The first bid on either chain takes No. ${serial(1)}.`
+          : ok
+            ? `No. ${serial(1)}–${serial(view.sold)}: no gaps, no repeats, each on one chain`
+            : `Check failed: Lasna counts ${view.sold} sold, the sheet shows ${taken.length}`}
+        {settling > 0 ? ` · ${settling} settling` : ""}
+        {voided > 0 ? ` · ${voided} voided` : ""}
+      </p>
+      <a href={`/audit/${view.saleId}`} className="inline-flex min-h-11 items-center font-semibold underline decoration-1 underline-offset-4 hover:decoration-2">
+        Audit every serial on both chains
+      </a>
+    </div>
+  );
+}
+
+function resultOf(b: BidRow) {
+  if (b.voided) return { word: "Voided", tone: "muted" as const };
+  if (b.reclaimed) return { word: "Reclaimed", tone: "back" as const };
+  if (b.settlement) return b.settlement.filled ? { word: "Minted", tone: "ink" as const } : { word: "Refunded", tone: "back" as const };
+  if (b.decision) return { word: "Settling", tone: "muted" as const };
+  return { word: "Waiting", tone: "muted" as const };
+}
+
+/** Where a settlement can be seen: its transaction when known (recent), else the minted lot, else the desk. */
+function settleHref(b: BidRow, saleNo: number): string {
+  const c = chains[b.chain];
+  if (b.settlement?.tx) return txUrl(c.explorer, b.settlement.tx);
+  if (b.settlement?.filled) return lotUrl(c.explorer, c.desk, String(saleNo * 1_000_000 + b.settlement.serial));
+  return addressUrl(c.explorer, c.desk);
+}
+
+function Fills({ bids, saleId, saleNo }: { bids: BidRow[]; saleId: string; saleNo: number }) {
   if (bids.length === 0) {
     return (
-      <p className="mt-5 border-t border-divider pt-4 text-body text-text-muted lg:text-small">
-        No bids yet. Bids from either chain appear here with each hop&apos;s transaction.
+      <p className="mt-6 border-t border-divider pt-5 text-body text-text-muted lg:text-small">
+        No bids yet. Each bid from either chain appears here with its three transactions: the bid, Lasna&apos;s decision, the settlement.
       </p>
     );
   }
+  const shown = bids.slice(0, 6);
   return (
-    <div className="mt-5 -mx-4 overflow-x-auto border-t border-divider sm:-mx-5">
-      <table aria-label="Latest bids, newest first, with the seconds each hop took" className="w-full min-w-[32rem] text-left text-small">
-        <thead className="text-text-muted">
-          <tr>
-            {["Serial", "Chain", "Result", "Decided", "Settled", "Transactions"].map((h) => (
-              <th key={h} scope="col" className="px-2.5 py-2 font-semibold first:pl-4 sm:first:pl-5">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {bids.slice(0, 8).map((b) => {
-            const c = chains[b.chain];
-            const result = b.voided
-              ? "voided"
-              : b.reclaimed
-                ? "reclaimed"
-                : b.settlement
-                  ? b.settlement.filled
-                    ? "filled"
-                    : "refunded"
-                  : b.decision
-                    ? "settling"
-                    : "waiting";
-            return (
-              <tr key={`${b.chain}:${b.bidId}`} className="border-t border-divider">
-                <td className="num px-2.5 py-2 font-bold text-accent sm:pl-5">
-                  {b.decision?.filled ? serial(b.decision.serial) : "—"}
-                </td>
-                <td className="px-2.5 py-2">{c.short}</td>
-                <td className="px-2.5 py-2">
-                  <ResultWord result={result} />
-                </td>
-                <td className="num px-2.5 py-2">{seconds(b.decision?.at !== undefined ? Math.max(0, b.decision.at - b.placedAt) : undefined)}</td>
-                <td className="num px-2.5 py-2">{seconds(b.settlement?.at !== undefined ? b.settlement.at - b.placedAt : undefined)}</td>
-                <td className="num px-2.5 py-2 whitespace-nowrap">
-                  <a className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href={txUrl(c.explorer, b.bidTx)} target="_blank" rel="noreferrer">
-                    bid
-                  </a>
-                  {b.decision && (
-                    <>
-                      {" · "}
-                      <a className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href={txUrl(lasna.explorer, b.decision.tx)} target="_blank" rel="noreferrer">
-                        Lasna
-                      </a>
-                    </>
-                  )}
-                  {b.settlement && (
-                    <>
-                      {" · "}
-                      <a className="inline-flex min-h-11 min-w-11 items-center justify-center underline" href={txUrl(c.explorer, b.settlement.tx)} target="_blank" rel="noreferrer">
-                        settle
-                      </a>
-                    </>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="px-4 pt-2 text-small text-text-muted sm:px-5">
-        Seconds count from the block the bid landed in. Lasna and the L2s keep separate clocks, so a decision can read 0 s.
-      </p>
+    <div className="mt-6 border-t border-divider pt-5">
+      <h3 className="text-h3 font-semibold">Latest bids</h3>
+      <ol className="mt-2" aria-label="Latest bids, newest first">
+        {shown.map((b) => {
+          const c = chains[b.chain];
+          const r = resultOf(b);
+          const secs = b.settlement?.at !== undefined ? b.settlement.at - b.placedAt : undefined;
+          return (
+            <li key={`${b.chain}:${b.bidId}`} className="grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-divider py-2 first:border-t-0 sm:grid-cols-[3.25rem_8rem_7rem_minmax(0,1fr)_auto]">
+              <span className="num text-small font-bold text-accent">{b.decision?.filled ? serial(b.decision.serial) : "—"}</span>
+              <span className="flex items-center gap-2 text-small">
+                <ChainMark k={b.chain} />
+                {c.short}
+              </span>
+              <span className="hidden text-small sm:block">
+                <span className={r.tone === "ink" ? "text-text" : r.tone === "back" ? "text-warning" : "text-text-muted"}>{r.word}</span>
+              </span>
+              <span className="hidden text-small text-text-muted tabular-nums sm:block">
+                {secs !== undefined ? `settled in ${secs} s` : r.word === "Settling" ? "decided, settling" : ""}
+              </span>
+              <span className="flex justify-end gap-1 text-small">
+                <HopLink href={b.bidTx ? txUrl(c.explorer, b.bidTx) : addressUrl(c.explorer, c.desk)} label={`Bid ${b.bidId} on ${c.name}`}>Bid</HopLink>
+                {b.decision && <HopLink href={txUrl(lasna.explorer, b.decision.tx)} label="Decision on Reactive Lasna">Lasna</HopLink>}
+                {b.settlement && <HopLink href={settleHref(b, saleNo)} label={b.settlement.tx ? `Settlement on ${c.name}` : `Lot on ${c.name}`}>{b.settlement.tx ? "Settle" : "Lot"}</HopLink>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      {bids.length > shown.length && (
+        <p className="mt-2 text-small text-text-muted">
+          {bids.length - shown.length === 1 ? "1 earlier bid is" : `${bids.length - shown.length} earlier bids are`} in the{" "}
+          <a className="underline underline-offset-4" href={`/audit/${saleId}`}>audit</a>.
+        </p>
+      )}
     </div>
   );
 }
 
-function ResultWord({ result }: { result: string }) {
-  const cls =
-    result === "filled"
-      ? "border-text/40 text-text"
-      : result === "refunded" || result === "reclaimed"
-        ? "border-warning/50 text-warning"
-        : result === "voided"
-          ? "border-border text-text-muted"
-          : "border-dashed border-border text-text-muted";
-  return <span className={`rounded-[3px] border px-1.5 py-0.5 text-label font-semibold ${cls}`}>{result}</span>;
-}
-
-function ReadStamp({ view, stale }: { view: SaleView; stale: boolean }) {
+function HopLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
   return (
-    <p className={`mt-4 text-small ${stale ? "text-danger" : "text-text-muted"}`}>
-      {stale ? "Can't reach the chains right now. Showing the last read, from " : "Read from chain at "}
-      <time className="num" dateTime={view.readAt}>
-        {utc(Math.floor(Date.parse(view.readAt) / 1000))}
-      </time>
-      {" · Lasna block "}
-      <span className="num">{Number(view.heads.lasna).toLocaleString("en-US")}</span>
-    </p>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${label} (opens explorer)`}
+      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-1.5 text-text-muted underline decoration-1 underline-offset-4 transition-colors hover:bg-surface hover:text-text"
+    >
+      {children}
+    </a>
   );
 }
 
-// ------------------------------------------------------------------ bidding
+// ------------------------------------------------------------------ buying
 
-type Step =
+type Phase =
   | { kind: "idle" }
-  | { kind: "working"; text: string }
-  | { kind: "error"; text: string }
-  | { kind: "placed"; bid: PlacedBid };
+  | { kind: "signing"; chain: ChainKey }
+  | { kind: "sent"; chain: ChainKey; hash: Hex }
+  | { kind: "placed"; bid: PlacedBid }
+  | { kind: "error"; text: string };
 
-function BidPanel({ view, price, now }: { view: SaleView; price: bigint; now: number }) {
+function PriceDigits({ wei }: { wei: bigint }) {
+  const full = eth(wei, 9);
+  const steady = full.slice(0, -3);
+  const ticking = full.slice(-3);
+  return (
+    <span className="tabular-nums">
+      {steady}
+      <span className="text-text-muted">{ticking}</span>
+    </span>
+  );
+}
+
+function Curve({ view, now }: { view: SaleView; now: number }) {
+  const p = view.params;
+  const start = BigInt(p.startPrice);
+  const floor = BigInt(p.floorPrice);
+  const decay = BigInt(p.decayPerSecond);
+  const floorAt = p.startTime + Number((start - floor + decay - 1n) / decay);
+  const x = Math.min(1, Math.max(0, (now - p.startTime) / Math.max(1, floorAt - p.startTime)));
+  return (
+    <figure className="mt-3">
+      <svg viewBox="0 0 200 48" className="h-12 w-full overflow-visible" role="img" aria-label={`The price falls in a straight line from ${eth(start, 4)} to ${eth(floor, 4)} ETH, reaching the floor on ${utcDay(floorAt)}. Now ${Math.round(x * 100)}% of the way.`}>
+        <line x1="0" y1="44" x2="200" y2="44" stroke="var(--color-divider)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <line x1="0" y1="4" x2={x * 200} y2={4 + x * 40} stroke="var(--color-text)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <line x1={x * 200} y1={4 + x * 40} x2="200" y2="44" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+        <circle cx={x * 200} cy={4 + x * 40} r="3" fill="var(--color-accent)" />
+      </svg>
+      <figcaption className="mt-1 flex justify-between text-label text-text-muted">
+        <span className="tabular-nums">{eth(start, 4)}</span>
+        <span className="tabular-nums">floor {eth(floor, 4)} · {utcDay(floorAt).split(",")[0]}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Spinner() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-4 motion-safe:animate-spin">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+      <path d="M8 1.5a6.5 6.5 0 0 1 6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BuyPanel({ view, price, now }: { view: SaleView; price: bigint; now: number }) {
   const [chain, setChain] = useState<ChainKey>("base");
   const [account, setAccount] = useState<Hex | null>(null);
-  const [step, setStep] = useState<Step>({ kind: "idle" });
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const open = view.state[chain] === "active" && !view.closed;
-  const busy = step.kind === "working";
+  const busy = phase.kind === "signing" || phase.kind === "sent";
+  const decay = BigInt(view.params.decayPerSecond);
 
   const mine = useMemo(() => {
-    if (step.kind !== "placed") return null;
-    return view.bids.find((b) => b.chain === step.bid.chain && b.bidId === step.bid.bidId) ?? null;
-  }, [step, view.bids]);
+    if (phase.kind !== "placed") return null;
+    return view.bids.find((b) => b.chain === phase.bid.chain && b.bidId === phase.bid.bidId) ?? null;
+  }, [phase, view.bids]);
 
   const bid = useCallback(async () => {
     try {
-      setStep({ kind: "working", text: "Waiting for your wallet…" });
+      setPhase({ kind: "signing", chain });
       const from = account ?? (await connect());
       setAccount(from);
-      setStep({ kind: "working", text: `Switching your wallet to ${chains[chain].name}…` });
       await switchTo(chain);
-      setStep({ kind: "working", text: "Confirm the bid in your wallet…" });
       const value = priceAt(view.params, Math.floor(Date.now() / 1000));
       const hash = await sendBid(chain, from, view.saleId, value);
-      setStep({ kind: "working", text: `Sent. Waiting for ${chains[chain].name} to include it…` });
-      const placed = await waitForBid(chain, hash);
-      setStep({ kind: "placed", bid: placed });
+      setPhase({ kind: "sent", chain, hash });
+      setPhase({ kind: "placed", bid: await waitForBid(chain, hash) });
     } catch (e) {
-      setStep({ kind: "error", text: e instanceof WalletError ? e.message : "Something failed before the bid was sent. Nothing was taken; try again." });
+      setPhase({ kind: "error", text: e instanceof WalletError ? e.message : "Something failed before the bid was sent. Nothing was taken; try again." });
     }
   }, [account, chain, view.params, view.saleId]);
 
+  const label = !open
+    ? view.closed || view.state[chain] === "closed"
+      ? "Sold out"
+      : `Opening on ${chains[chain].name}…`
+    : busy
+      ? phase.kind === "signing"
+        ? "Confirm in your wallet"
+        : `Placing on ${chains[chain].short}`
+      : account
+        ? `Bid for 1 lot on ${chains[chain].short}`
+        : "Connect wallet to bid";
+
   return (
-    <section aria-labelledby="bid-title" className="order-2 rounded-lg border border-divider bg-surface-raised/80 p-4 sm:p-5 lg:order-none">
-      <h2 id="bid-title" className="text-h3 font-semibold">
-        Place a bid
-      </h2>
-      <fieldset className="mt-3" disabled={busy}>
-        <legend className="text-body text-text-muted lg:text-small">Bid from</legend>
-        <div className="mt-1.5 grid grid-cols-2 overflow-hidden rounded-md border border-border">
+    <div className="rounded-lg border border-divider bg-surface-raised p-4 shadow-[0_1px_2px_oklch(0.255_0.035_172/0.05),0_8px_24px_-12px_oklch(0.255_0.035_172/0.18)] sm:p-6">
+      <h2 id="buy-title" className="text-h3 font-semibold">Buy a lot</h2>
+      <p className="mt-3 text-small text-text-muted">Price this second</p>
+      <p className="mt-1 text-[clamp(2rem,1.8rem+0.8vw,2.375rem)] leading-none font-semibold tracking-tight" aria-live="off">
+        <PriceDigits wei={price} />
+        <span className="ml-1.5 text-body font-semibold text-text-muted">ETH</span>
+      </p>
+      <p className="mt-2 text-small text-text-muted">
+        Falls <span className="tabular-nums text-text">{eth(decay, 9)}</span> ETH every second.
+      </p>
+      <Curve view={view} now={now} />
+
+      <fieldset className="mt-5" disabled={busy}>
+        <legend className="text-small text-text-muted">Bid from</legend>
+        <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-md border border-border p-1">
           {(["base", "unichain"] as const).map((k) => (
             <label
               key={k}
-              className={`flex min-h-11 cursor-pointer items-center justify-center px-2 text-small font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-                chain === k ? "bg-surface-ink text-text-on-ink" : "hover:bg-surface"
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[5px] px-2 text-body font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+                chain === k ? "bg-surface-ink text-text-on-ink" : "text-text hover:bg-surface"
               }`}
             >
               <input type="radio" name="chain" value={k} checked={chain === k} onChange={() => setChain(k)} className="sr-only" />
-              {chains[k].name}
+              <span className={chain === k ? "rounded-[4px] bg-surface-raised p-px" : ""}>
+                <ChainMark k={k} />
+              </span>
+              {chains[k].short}
+              <span className="sr-only"> ({chains[k].name})</span>
             </label>
           ))}
         </div>
       </fieldset>
-      <p className="mt-4 text-body text-text-muted lg:text-small">You pay the price of the second your bid lands, at most</p>
-      <p className="num mt-1 text-h3 font-bold">{eth(price, 9)} ETH</p>
+
       <button
         type="button"
         onClick={bid}
         disabled={busy || !open}
-        className="mt-4 min-h-12 w-full rounded-md bg-accent px-4 text-body font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-accent px-4 text-body font-semibold text-white shadow-[0_1px_0_oklch(1_0_0/0.15)_inset] transition-[background-color,transform] duration-150 hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-accent/55"
       >
-        {!open
-          ? view.closed || view.state[chain] === "closed"
-            ? "Sold out: this sale is closed"
-            : `Opening on ${chains[chain].name}…`
-          : busy ? step.text : account ? `Bid for 1 lot on ${chains[chain].short}` : "Connect wallet and bid"}
+        {busy && <Spinner />}
+        {label}
       </button>
-      <p className="mt-3 text-body text-text-muted lg:text-small">
-        Testnet ETH only. If the sheet sells out first, your ETH comes back on {chains[chain].name}. If nothing settles in{" "}
-        {view.params.reclaimAfter / 60} minutes, you can take it back yourself.
+      <p className="mt-3 text-small text-text-muted">
+        You pay the price of the second your bid lands, at most {eth(price, 6)} ETH. If the sheet sells out first, it comes back on{" "}
+        {chains[chain].name}.
       </p>
-      {step.kind === "error" && (
-        <p role="alert" className="mt-3 rounded-md border border-danger/40 px-3 py-2 text-small text-danger">
-          {step.text}
-        </p>
+
+      {phase.kind === "error" && (
+        <div role="alert" className="mt-4 flex items-start justify-between gap-3 rounded-md border border-danger/40 bg-danger/5 px-3 py-2.5 text-small text-danger">
+          <span>{phase.text}</span>
+          <button type="button" onClick={() => setPhase({ kind: "idle" })} className="shrink-0 font-semibold underline underline-offset-4">
+            Dismiss
+          </button>
+        </div>
       )}
-      {step.kind === "placed" && (
-        <YourBid placed={step.bid} row={mine} now={now} reclaimAfter={view.params.reclaimAfter} account={account} />
+      {(phase.kind === "sent" || phase.kind === "placed") && (
+        <Tracker
+          chain={phase.kind === "sent" ? phase.chain : phase.bid.chain}
+          hash={phase.kind === "sent" ? phase.hash : phase.bid.txHash}
+          placed={phase.kind === "placed" ? phase.bid : null}
+          row={mine}
+          now={now}
+          reclaimAfter={view.params.reclaimAfter}
+          account={account}
+          onAgain={() => setPhase({ kind: "idle" })}
+        />
       )}
-    </section>
+    </div>
   );
 }
 
-function YourBid({
+type StepState = "done" | "active" | "waiting";
+
+function StepIcon({ s }: { s: StepState }) {
+  if (s === "active") return <span className="text-text"><Spinner /></span>;
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+      {s === "done" ? (
+        <>
+          <circle cx="8" cy="8" r="7.5" fill="var(--color-text)" />
+          <path d="M4.75 8.25 7 10.5l4.25-4.75" fill="none" stroke="var(--color-surface-raised)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+        </>
+      ) : (
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="var(--color-border)" strokeWidth="1.5" />
+      )}
+    </svg>
+  );
+}
+
+function Tracker({
+  chain,
+  hash,
   placed,
   row,
   now,
   reclaimAfter,
   account,
+  onAgain,
 }: {
-  placed: PlacedBid;
+  chain: ChainKey;
+  hash: Hex;
+  placed: PlacedBid | null;
   row: BidRow | null;
   now: number;
   reclaimAfter: number;
   account: Hex | null;
+  onAgain: () => void;
 }) {
-  const c = chains[placed.chain];
+  const c = chains[chain];
   const d = row?.decision;
   const s = row?.settlement;
-  const waited = now - placed.placedAt;
   const [reclaim, setReclaim] = useState<{ state: "idle" | "working" | "done" | "error"; text?: string }>({ state: "idle" });
-  const reclaimableIn = placed.placedAt + reclaimAfter - now;
-  const open = !s && !row?.reclaimed;
+  const since = placed ? Math.max(0, now - placed.placedAt) : 0;
+  const steps: { label: string; state: StepState; value: React.ReactNode }[] = [
+    {
+      label: `Placed on ${c.short}`,
+      state: placed ? "done" : "active",
+      value: <a className="num underline underline-offset-4" href={txUrl(c.explorer, hash)} target="_blank" rel="noreferrer">{shortHex(hash)}</a>,
+    },
+    {
+      label: "Decided on Lasna",
+      state: d ? "done" : placed ? "active" : "waiting",
+      value: d ? (
+        <a className="underline underline-offset-4" href={txUrl(lasna.explorer, d.tx)} target="_blank" rel="noreferrer">
+          {d.filled ? <>No. <span className="num">{serial(d.serial)}</span></> : "sold out"}
+        </a>
+      ) : placed ? <span className="tabular-nums text-text-muted">{since} s</span> : null,
+    },
+    {
+      label: `Settled on ${c.short}`,
+      state: s ? "done" : d ? "active" : "waiting",
+      value: s ? (
+        <a className="underline underline-offset-4" href={s.tx ? txUrl(c.explorer, s.tx) : addressUrl(c.explorer, c.desk)} target="_blank" rel="noreferrer">
+          {s.filled ? "lot minted" : "ETH returned"}
+        </a>
+      ) : null,
+    },
+  ];
+  const reclaimableIn = placed ? placed.placedAt + reclaimAfter - now : reclaimAfter;
+  const stranded = placed && !s && !row?.reclaimed && reclaim.state !== "done";
   const takeBack = async () => {
-    if (!account) return;
+    if (!account || !placed) return;
     try {
-      setReclaim({ state: "working", text: "Confirm in your wallet…" });
-      await switchTo(placed.chain);
-      const hash = await sendReclaim(placed.chain, account, placed.bidId);
-      setReclaim({ state: "working", text: `Sent. Waiting for ${c.name}…` });
-      await waitForReceipt(placed.chain, hash);
-      setReclaim({ state: "done", text: `Your ${eth(placed.paid, 9)} ETH is back on ${c.name}.` });
+      setReclaim({ state: "working", text: "Confirm in your wallet" });
+      await switchTo(chain);
+      const h = await sendReclaim(chain, account, placed.bidId);
+      setReclaim({ state: "working", text: `Returning on ${c.short}` });
+      await waitForReceipt(chain, h);
+      setReclaim({ state: "done", text: `Your ${eth(placed.paid, 6)} ETH is back on ${c.name}.` });
     } catch (e) {
       setReclaim({ state: "error", text: e instanceof WalletError ? e.message : "The reclaim didn't go through. Nothing changed; try again." });
     }
   };
+
   return (
     <div className="mt-5 border-t border-divider pt-4" aria-live="polite">
-      <h3 className="text-body font-semibold lg:text-small">Your bid</h3>
-      <ol className="mt-2 text-body lg:text-small">
-        <li className="flex justify-between gap-3 border-t border-divider py-2">
-          <span>Placed on {c.short}</span>
-          <a className="num underline" href={txUrl(c.explorer, placed.txHash)} target="_blank" rel="noreferrer">
-            {shortHex(placed.txHash)}
-          </a>
-        </li>
-        <li className="flex justify-between gap-3 border-t border-divider py-2">
-          <span>Decided on Lasna (final)</span>
-          {d ? (
-            <a className="num font-bold underline" href={txUrl(lasna.explorer, d.tx)} target="_blank" rel="noreferrer">
-              {d.filled ? `serial ${serial(d.serial)}` : "sold out: refund"}
-            </a>
-          ) : (
-            <span className="num text-text-muted">waiting · {waited} s</span>
-          )}
-        </li>
-        <li className="flex justify-between gap-3 border-t border-divider py-2">
-          <span>Settled on {c.short}</span>
-          {s ? (
-            <a className="num font-bold text-accent underline" href={txUrl(c.explorer, s.tx)} target="_blank" rel="noreferrer">
-              {s.filled ? `Lot ${serial(s.serial)} minted` : "ETH returned"}
-            </a>
-          ) : (
-            <span className="num text-text-muted">{d ? "settling" : "—"}</span>
-          )}
-        </li>
+      <h3 className="text-small font-semibold">Your bid</h3>
+      <ol className="mt-2 grid gap-0.5">
+        {steps.map((st) => (
+          <li key={st.label} className="flex min-h-9 items-center gap-2.5 text-small">
+            <StepIcon s={st.state} />
+            <span className={st.state === "waiting" ? "text-text-muted" : "text-text"}>{st.label}</span>
+            <span className="ml-auto text-right">{st.value}</span>
+          </li>
+        ))}
       </ol>
-      {open && reclaim.state !== "done" && (
+
+      {s?.filled && placed && (
+        <div className="mt-4 flex items-center gap-4 rounded-md border border-border bg-surface p-3">
+          <span className={`${chain === "base" ? "underprint-base" : "underprint-unichain"} stamp-in flex h-14 w-24 shrink-0 flex-col items-center justify-center rounded-[3px] border border-border`}>
+            <span className="text-label font-semibold text-text">{chainLetter[chain]}</span>
+            <span className="num text-h3 leading-none font-bold text-accent">{serial(s.serial)}</span>
+          </span>
+          <span className="text-small">
+            <span className="block font-semibold">Lot No. {serial(s.serial)} is yours</span>
+            <span className="block text-text-muted">Minted on {c.name} for {eth(placed.paid, 6)} ETH.</span>
+          </span>
+        </div>
+      )}
+      {s && !s.filled && (
+        <p className="mt-3 text-small text-warning">The sheet sold out first. Your ETH came back on {c.name}.</p>
+      )}
+      {row?.reclaimed && <p className="mt-3 text-small text-warning">Reclaimed: your ETH came back on {c.name}.</p>}
+
+      {stranded && (
         <div className="mt-3">
           {reclaimableIn > 0 ? (
             <p className="text-small text-text-muted">
-              Not settled yet. If it still isn&apos;t in <span className="num">{Math.ceil(reclaimableIn / 60)} min</span>, you can take your ETH back here.
+              Not settled yet. If it still isn&apos;t in {Math.ceil(reclaimableIn / 60)} min, you can take your ETH back here.
             </p>
           ) : (
             <button
               type="button"
               onClick={takeBack}
               disabled={reclaim.state === "working"}
-              className="min-h-11 w-full rounded-md border border-border px-4 text-body font-semibold transition-colors hover:bg-surface disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border px-4 text-body font-semibold transition-colors hover:bg-surface disabled:opacity-60"
             >
-              {reclaim.state === "working" ? reclaim.text : `Take back ${eth(placed.paid, 9)} ETH`}
+              {reclaim.state === "working" && <Spinner />}
+              {reclaim.state === "working" ? reclaim.text : `Take back ${eth(placed.paid, 6)} ETH`}
             </button>
           )}
         </div>
       )}
-      {row?.reclaimed && <p className="mt-3 text-small text-warning">Reclaimed: your ETH came back on {c.name}.</p>}
       {reclaim.state === "done" && <p className="mt-3 text-small text-warning">{reclaim.text}</p>}
-      {reclaim.state === "error" && (
-        <p role="alert" className="mt-3 text-small text-danger">
-          {reclaim.text}
-        </p>
+      {reclaim.state === "error" && <p role="alert" className="mt-3 text-small text-danger">{reclaim.text}</p>}
+
+      {s && (
+        <button type="button" onClick={onAgain} className="mt-3 inline-flex min-h-11 items-center text-small font-semibold underline underline-offset-4">
+          Bid again
+        </button>
       )}
     </div>
   );
