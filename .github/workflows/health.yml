@@ -1,0 +1,58 @@
+name: health
+
+# Read-only check while the entry is judged: the reactive contract on Reactive Lasna must stay funded and out of
+# debt (a contract in debt receives no events, so the live sale would stop deciding bids), and the site and its
+# live read must answer. No keys, no transactions. A failed run is the alert: GitHub emails the repo's owner.
+on:
+  schedule:
+    - cron: "0 8 */3 * *" # every 3 days, 08:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      LASNA_RPC: https://lasna-rpc.rnk.dev/
+      BOOK: "0x9074B3BBfBF845f1Bd8083abaAdf3620B9292482"
+      SITE: https://dwindle-weld.vercel.app
+      SALE: "0xc07679ca5063f0d4a82a47aeb1b615729a661a87bca205fa39fabbc59b26225e"
+      MIN_BALANCE: "3"
+      UNTIL: "2026-12-20"
+    steps:
+      - name: Judging window
+        id: window
+        run: |
+          if [[ "$(date -u +%F)" > "$UNTIL" ]]; then
+            echo "Past $UNTIL: nothing to check. Disable this workflow in the Actions tab." >> "$GITHUB_STEP_SUMMARY"
+            echo "over=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Reactive contract funded and out of debt
+        if: steps.window.outputs.over != 'true'
+        run: |
+          rpc() { curl -sS --fail -X POST "$LASNA_RPC" -H 'content-type: application/json' -d "$1" | jq -r .result; }
+          bal_hex=$(rpc "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBalance\",\"params\":[\"$BOOK\",\"latest\"]}")
+          # debt(address) on the Reactive system contract
+          data=$(echo "0x9b6c56ec000000000000000000000000${BOOK:2}" | tr 'A-F' 'a-f')
+          debt_hex=$(rpc "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_call\",\"params\":[{\"to\":\"0x8888888888888888888888888888888888888888\",\"data\":\"${data}\"},\"latest\"]}")
+          read -r bal debt < <(python3 -c "print(int('$bal_hex',16)/1e18, int('$debt_hex',16)/1e18)")
+          echo "Reactive contract: balance ${bal} lREACT, debt ${debt} lREACT" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -c "import sys; sys.exit(0 if $bal >= $MIN_BALANCE and $debt == 0 else 1)" || {
+            echo "ACTION NEEDED: send lREACT to $BOOK on Reactive Lasna, then call coverDebt()." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+
+      - name: Site and live read answer
+        if: steps.window.outputs.over != 'true'
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "$SITE/")
+          echo "Site: HTTP $code" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 200 ] || exit 1
+          body=$(curl -sS --fail "$SITE/api/sale/$SALE")
+          no=$(echo "$body" | jq -r '.saleNo // empty')
+          echo "Live read: Sale No. ${no:-missing}" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -n "$no" ] || { echo "$body" | head -c 400; exit 1; }
