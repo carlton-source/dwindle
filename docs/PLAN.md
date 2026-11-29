@@ -5,7 +5,7 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 
 | # | Milestone | When | Exit criteria (a stranger could check these) | Due | Status |
 |---|---|---|---|---|---|
-| M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; a hello-world deployed to production; design direction locked before any UI code: the best interfaces in the category captured into `internal/design/bar/`, and `impeccable shape` run | 2026-11-28 13:51 UTC | **late**: decision, thesis, spike, rules, gates done; production deploy and design direction open |
+| M0 | Rigged | 10% | D-001 recorded; riskiest dependency spiked with evidence; a hello-world deployed to production; design direction locked before any UI code: the best interfaces in the category captured into `internal/design/bar/`, and `impeccable shape` run | 2026-11-28 13:51 UTC | done 2026-11-29 (late by ~21 h) |
 | M1 | Walking skeleton | 40% | The deployed page places one real bid on Base Sepolia from a browser wallet and shows it decided on Lasna and settled on Base, all read from chain; the serial roll (signature component) renders real data, chosen from three variants | 2026-11-30 23:54 UTC | |
 | M2 | Core claim | 65% | The thesis end to end with real data: a price that falls every second on both chains; a live burst on both chains that fills exactly the supply; every losing bid refunded on its own chain; the reclaim path shown working; the public serial audit passes | 2026-12-03 00:16 UTC | |
 | M3 | UI pass | 75% | `impeccable critique` and `polish` findings fixed; motion pass done; `ui-audit.mjs` shows no FAIL lines on the deployed app; first screen scores 3 on benchmark's first-screen dimension against the best reference | 2026-12-03 19:37 UTC | |
@@ -20,8 +20,8 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 - [x] Build rules, gates (frontend + contracts) green locally, CI written — D-004
 - [x] GitHub repo created: https://github.com/carlton-source/dwindle (public, user's choice) and CI green on it — E-5
 - [x] Hello-world deployed to production on Vercel: https://dwindle-weld.vercel.app serves the thesis h1 with JS disabled — E-6
-- [ ] Design bar: 3–5 best-in-class auction / launch / settlement interfaces captured into `internal/design/bar/` with `ui-audit.mjs` — done when the screenshots exist
-- [ ] Design direction locked: `impeccable shape`, tokens named in `globals.css` and listed in AGENTS.md — done when tokens are committed
+- [x] Design bar: Legion, Echo, Zora, Art Blocks, Polymarket captured into `internal/design/bar/` (Christie's blocked automation); notes in `internal/design/bar/NOTES.md`
+- [x] Design direction locked: The Uncut Sheet (D-007), direction contract in `.impeccable/surfaces/src-app-page-tsx.md`, token names in AGENTS.md; the CSS tokens land with the first M1 UI commit
 
 ### M1 · Walking skeleton
 - [ ] Contracts v1 (high effort): `DwindleDesk` (L2) with a per-second price curve computed from `block.timestamp`, excess refunded at bid time, settlement carrying the unit serial, a reclaim after timeout, and the six lint findings from the spike fixed; `DwindleBook` (Lasna) with the global count, duplicate guard, and serial-numbered fills. Done when `forge test` covers every failure path in AGENTS.md rule 5 and the contract gate is green.

@@ -68,7 +68,7 @@ Looked up on 2026-11-29, never from memory. Re-check before any upgrade.
 
 - **`DESIGN-RULES.md` is the authority for every interface** (layout, type, spacing, colour, touch, states), above any skill or tool, impeccable included. Build mobile-first at 375 px, with sizes and colours from the tokens in `src/app/globals.css`, and screenshot 375 and 1440 before committing a UI change.
 - Type sizes are `clamp()` with rem floors and ceilings; never a fraction of the viewport width.
-- Token names are product-flavoured (set when the direction is locked; record them here). Never `gray-100`.
+- **Direction: The Uncut Sheet** (D-007; contract in `.impeccable/surfaces/src-app-page-tsx.md`). Token names, product-flavoured, never `gray-100`: `--paper` (security-paper ground #E8EEEA), `--paper-raised` (#F6F8F6), `--ink` (intaglio green-black #0F2A24), `--ink-muted`, `--rule` (hairline), `--serial` (numbering-machine red #C8102E, only for serials and the bid action), `--underprint-base` (#1E6FD9), `--underprint-unichain` (#D4148C), `--refund` (amber, for returned bids). Numbers use a tabular mono; UI text a workhorse sans.
 - Fonts through `next/font` only. Never `<link>` tags to font CDNs.
 - Every animation checks `prefers-reduced-motion`; timelines are killed on cleanup.
 - Async calls wrap in `try/catch` with a shared error component; a failure must never strand a bid in an in-flight state on screen.

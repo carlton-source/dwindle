@@ -2,8 +2,8 @@
 _Last verified: 2026-11-29 ~10:30 UTC at the foundation commit_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
-**Milestone:** M0 · Rigged, **late** (checkpoint was 2026-11-28 13:51 UTC) → M1 · Walking skeleton (checkpoint 2026-11-30 23:54 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** finish M0: capture the design bar (3–5 best-in-class auction / launch / settlement interfaces) and lock the direction with `impeccable shape` (`docs/PLAN.md` M0 items). Then M1 contracts v1.
+**Milestone:** M0 · Rigged, done 2026-11-29 → **M1 · Walking skeleton** (checkpoint 2026-11-30 23:54 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
+**Next action:** M1 contracts v1 (high effort): DwindleDesk (per-second price, NFT lot per serial, reclaim after timeout, the six spike lint fixes) and DwindleBook (global count, duplicate guard, serial-numbered fills, sale creation carried across by Reactive), per `docs/PLAN.md` M1.
 **Blocked on:** nothing.
 
 ## Works (verified this session)

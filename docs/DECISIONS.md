@@ -30,3 +30,13 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Context:** `forge lint --deny warnings` finds six issues in `src/spike/BidDesk.sol` (two unsafe typecasts, two events after an external call, return-bomb on the refund call, a missing zero-address check).
 **Decision:** `src/spike/` stays byte-for-byte the source of the deployed spike evidence and is excluded from lint (`[lint] ignore` in foundry.toml). The real contracts fix all six and lint with `--deny warnings`; that is an M1 acceptance item.
 **Alternatives:** Editing the spike (rejected: the evidence would no longer match its source).
+
+## D-006 · Product scope: NFT lot per serial, and a create-a-sale route · 2026-11-29 · accepted
+**Decision:** Primary users are launch teams and bidders. One unit is an ERC-721 lot, `tokenId` = serial, minted on the buyer's chain. The app has a live sale page and a create-a-sale route (user's choice: "both").
+**Consequences:** Creating a sale must register it on both chains and on Lasna. The candidate design is that Reactive carries the creation event across, decided in contracts v1. The serials become visible on explorers, which strengthens the public audit (D-003 §2). Recorded in PRODUCT.md.
+
+## D-007 · Visual direction: The Uncut Sheet · 2026-11-29 · accepted
+**Decision:** The live sale page is built in the banknote security-printing world: the supply is an uncut sheet of numbered notes, with numbering-machine red serials and chain underprint tints. Code-led, Operate mode. The direction contract is in `.impeccable/surfaces/src-app-page-tsx.md` (seed:b3350169c5f717b1).
+**Why:** The user delegated the choice ("the one you think will win"). The sheet makes the thesis visible as the signature object (contiguous serials, each linked to its tx). It reads as a working sale for the Usefulness and Craft criteria, and it is distinct from every launchpad in `internal/design/bar/`. The latency story lives inside it as "decided" and "settled" seconds.
+**Alternatives:** Flower-Auction Clock (a dial competes with the readable price), Interchange Map (shows the loop but reads as infrastructure, not a sale), Two-Column Score (needs a legend), and the category standard.
+
