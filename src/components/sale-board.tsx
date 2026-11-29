@@ -158,7 +158,7 @@ function SheetPanel({
       </div>
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <p className="text-small text-text-muted">
+        <p className="text-body text-text-muted lg:text-small">
           <span className="num block text-[clamp(2rem,1.7rem+1.2vw,2.75rem)] leading-none font-semibold tracking-tight text-text">
             {view.sold}
             <span className="text-text-muted">/{view.supply}</span>
@@ -222,7 +222,7 @@ function Audit({ view }: { view: SaleView }) {
   const voided = taken.filter((n) => n.state === "voided").length;
   return (
     <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-small">
-      <p className={`tnum ${broken ? "font-semibold text-danger" : "text-text-muted"}`}>
+      <p className={`tnum text-body lg:text-small ${broken ? "font-semibold text-danger" : "text-text-muted"}`}>
         {view.sold === 0
           ? `No lot sold yet. The first bid on either chain takes No. ${serial(1)}.`
           : broken
@@ -350,7 +350,7 @@ function Fills({ view }: { view: SaleView }) {
         })}
       </div>
       {bids.length > shown.length && (
-        <p className="tnum mt-2 text-small text-text-muted">
+        <p className="tnum mt-2 text-body text-text-muted lg:text-small">
           {bids.length - shown.length === 1 ? "1 earlier bid is" : `${bids.length - shown.length} earlier bids are`} in the{" "}
           <a className="underline underline-offset-4" href={`/audit/${view.saleId}`}>
             audit
@@ -630,7 +630,7 @@ function BuyPanel({ view, price, now, onPlaced }: { view: SaleView; price: bigin
         <PriceDigits wei={price} />
         <span className="ml-1.5 text-body font-semibold text-text-muted">ETH</span>
       </p>
-      <p className="tnum mt-2 text-small text-text-muted">
+      <p className="tnum mt-2 text-body text-text-muted lg:text-small">
         Falls {new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3 }).format(decayGwei)} gwei every second, to a floor of {ethSig(view.params.floorPrice)}{" "}
         ETH.
       </p>
@@ -669,7 +669,7 @@ function BuyPanel({ view, price, now, onPlaced }: { view: SaleView; price: bigin
               </button>
             </div>
           )}
-          <p className="mt-3 text-small text-text-muted">
+          <p className="mt-3 text-body text-text-muted lg:text-small">
             You pay the price of the second your bid lands, and anything above it comes straight back. If the sheet sells out first, your ETH comes back
             on {chains[chain].name}.
           </p>
