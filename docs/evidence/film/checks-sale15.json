@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-11-29T19:41:53.225Z",
+  "blocks": [
+    {
+      "cmd": "cast call $BOOK \"books(uint256)\" $SALE --rpc-url lasna",
+      "out": [
+        "2",
+        "2",
+        "15",
+        "84532 [8.453e4]",
+        "true"
+      ]
+    },
+    {
+      "cmd": "cast call $DESK \"ownerOf(uint256)\" 15000001 --rpc-url base-sepolia",
+      "out": [
+        "0x2a4076506075ebAD3137dB6e8C7f8284c6aB5771"
+      ]
+    },
+    {
+      "cmd": "cast call $DESK \"ownerOf(uint256)\" 15000002 --rpc-url unichain-sepolia",
+      "out": [
+        "0x444D4deACddb4E19747cF9193DBf8a898701D0b3"
+      ]
+    },
+    {
+      "cmd": "cast call $DESK \"ownerOf(uint256)\" 15000003 --rpc-url unichain-sepolia",
+      "out": [
+        "- server returned an error response: error code 3: execution reverted, data: \"0x7e2732890000000000000000000000000000000000000000000000000000000000e4e1c3\""
+      ]
+    },
+    {
+      "cmd": "node contracts/script/audit.mjs $SALE",
+      "out": [
+        "ok    serial 001  decided for Base Sepolia      owned by 0x2a4076506075ebad3137db6e8c7f8284c6ab5771",
+        "ok    serial 002  decided for Unichain Sepolia  owned by 0x444d4deacddb4e19747cf9193dbf8a898701d0b3",
+        "",
+        "Sale No. 15 (0xa174cd995485d770a8d634003510d5abc18200b2f82acc1675a40dfb86394900): Lasna counts 2 of 2 sold, 2 fill decisions.",
+        "PASS  every serial decided once, on at most one chain, owned by its bidder; nothing past the count"
+      ]
+    }
+  ]
+}

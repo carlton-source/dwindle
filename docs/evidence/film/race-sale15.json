@@ -1,0 +1,151 @@
+{
+  "saleId": "0xa174cd995485d770a8d634003510d5abc18200b2f82acc1675a40dfb86394900",
+  "saleNo": 15,
+  "supply": 2,
+  "sold": 2,
+  "closed": true,
+  "readAt": "2026-11-29T19:39:54.121Z",
+  "bids": [
+    {
+      "chain": "unichain",
+      "bidId": "64",
+      "bidder": "0x19784e1b05240F203D45526d3DdCeeD921E6Ef10",
+      "serial": 0,
+      "result": "refunded",
+      "paidWei": "398583333333356",
+      "secs": 3,
+      "bidTx": "0x08fc72c1f866e0f05383423aa32e15a59fecb0fd8c1a72f45639728a3ba22ceb",
+      "decisionTx": "0xa68363632fd1cf14f628e0ad1187afbf4abf202730b377b3825212f3abbe3481",
+      "settleTx": "0xe8eb581547d471b464be69fef2474c4afbf3f7e818a36c7445ea7704ea9aa304"
+    },
+    {
+      "chain": "unichain",
+      "bidId": "63",
+      "bidder": "0x444D4deACddb4E19747cF9193DBf8a898701D0b3",
+      "serial": 2,
+      "result": "minted",
+      "paidWei": "398625000000022",
+      "secs": 2,
+      "bidTx": "0x3f1d8e153f96f5c3266adc3016db5301df78800601bc420ac04e258cb478c806",
+      "decisionTx": "0x2ad71eb036ad5cc56ed7dc2d8c6509d0fc76f3aaf46b5b87171da9f04121e561",
+      "settleTx": "0x123bcebde7aeb895845778e5dd5020c4a23e8ab3132722a77065d448b629cc75"
+    },
+    {
+      "chain": "base",
+      "bidId": "59",
+      "bidder": "0x4635849CC662A052577350B394253179ce54EcB5",
+      "serial": 0,
+      "result": "refunded",
+      "paidWei": "398625000000022",
+      "secs": 2,
+      "bidTx": "0x7f580aee059733ea374ecf8e36e3a47bca303aca10b36fcc85979deb36ad25ab",
+      "decisionTx": "0x9df2118fbc76afb452e2615aaed1500a244676e98caef072a97aa6d8f7b1b113",
+      "settleTx": "0x07d6215380a054244f80be85c9a9a2da05edae3838613bf99095e48ce13388b6"
+    },
+    {
+      "chain": "base",
+      "bidId": "58",
+      "bidder": "0x2a4076506075ebAD3137dB6e8C7f8284c6aB5771",
+      "serial": 1,
+      "result": "minted",
+      "paidWei": "398625000000022",
+      "secs": 1,
+      "bidTx": "0xa2dc360d54292b440c4fefd5b66e3af85362b8cd901fd92fcec81e2a47b469d2",
+      "decisionTx": "0x2f02b858b06d816b25b7518e64bce3589b68564cfee4a784c4f4f86cbe687b6f",
+      "settleTx": "0xce259deffc0d59fca8ff6d396f44c8720749d719a29af03cd8e816400fc37eb3"
+    }
+  ],
+  "ends": [
+    {
+      "who": "BIDDER_1",
+      "chain": "base",
+      "result": "minted",
+      "at": 7.922999858856201
+    },
+    {
+      "who": "BIDDER_2",
+      "chain": "unichain",
+      "result": "refunded",
+      "at": 15.455999851226807
+    },
+    {
+      "who": "BIDDER_3",
+      "chain": "base",
+      "result": "refunded",
+      "at": 7.924000024795532
+    },
+    {
+      "who": "BIDDER_4",
+      "chain": "unichain",
+      "result": "minted",
+      "at": 11.437999963760376
+    }
+  ],
+  "shots": {
+    "race-base": {
+      "file": "shots/race-base.mp4",
+      "secs": 20.08,
+      "clickAt": 3.5,
+      "ends": [
+        {
+          "who": "BIDDER_1",
+          "chain": "base",
+          "result": "minted",
+          "at": 7.922999858856201
+        },
+        {
+          "who": "BIDDER_3",
+          "chain": "base",
+          "result": "refunded",
+          "at": 7.924000024795532
+        }
+      ]
+    },
+    "race-unichain": {
+      "file": "shots/race-unichain.mp4",
+      "secs": 22.12,
+      "clickAt": 3.5,
+      "ends": [
+        {
+          "who": "BIDDER_2",
+          "chain": "unichain",
+          "result": "refunded",
+          "at": 15.455999851226807
+        },
+        {
+          "who": "BIDDER_4",
+          "chain": "unichain",
+          "result": "minted",
+          "at": 11.437999963760376
+        }
+      ]
+    }
+  },
+  "plates": {
+    "live-sale": {
+      "file": "shots/live-sale.mp4",
+      "secs": 12,
+      "url": "https://dwindle-weld.vercel.app/"
+    },
+    "mechanism": {
+      "file": "shots/mechanism.mp4",
+      "secs": 7.49,
+      "url": "https://dwindle-weld.vercel.app/"
+    },
+    "soldout": {
+      "file": "shots/soldout.mp4",
+      "secs": 5,
+      "url": "https://dwindle-weld.vercel.app/sale/0xa174cd995485d770a8d634003510d5abc18200b2f82acc1675a40dfb86394900"
+    },
+    "audit": {
+      "file": "shots/audit.mp4",
+      "secs": 5,
+      "url": "https://dwindle-weld.vercel.app/audit/0xa174cd995485d770a8d634003510d5abc18200b2f82acc1675a40dfb86394900"
+    },
+    "terms": {
+      "file": "shots/terms.mp4",
+      "secs": 3.99,
+      "url": "https://dwindle-weld.vercel.app/"
+    }
+  }
+}
