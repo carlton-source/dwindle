@@ -1,0 +1,70 @@
+{
+  "stamp": "2026-11-29T10-48-45Z",
+  "ok": true,
+  "saleId": "0x849d7378ab9b2c86c9103c1de6c5174c0b5d1ffa22a80d9189c472dec453018b",
+  "supply": 5,
+  "deployment": {
+    "deployedAt": "2026-11-29T10:40:52Z",
+    "commit": "de7b19f",
+    "book": {
+      "chainId": 5318007,
+      "address": "0xB03e7032bF382a7281F24Beaa48f42Ef2287ED52",
+      "tx": "0x31807010ec3fbbaa7ba91fcb678ea7048edcb7fe976250661beb126eed1743fb"
+    },
+    "deskBase": {
+      "chainId": 84532,
+      "address": "0xC332F0D4205865ad1C5D777d3Eeb6A062df8B71B",
+      "vault": "0xb7d14eDfFE52bad9d7133E61eB8a805956D3c266",
+      "tx": "0xe2e4ad44ff8ac3a1ee3ad01c88062eea3ab7de9c21b8fbae13d673ee3770f33e"
+    },
+    "deskUnichain": {
+      "chainId": 1301,
+      "address": "0xC332F0D4205865ad1C5D777d3Eeb6A062df8B71B",
+      "vault": "0xb7d14eDfFE52bad9d7133E61eB8a805956D3c266",
+      "tx": "0x24c4a92bd26d28994696f042d8b25691df5013d4208ffec387e7fe874a27c0fa"
+    }
+  },
+  "creation": {
+    "createTx": "0xe4f85919203f4a6c74562e18a3089da82f6fe948a2d5ad0a0e78c5c02b7026aa",
+    "registerTx": "0xe3a8ebce07e7bdc1c6609dd19b3f347e7bd307158b8c02f4df4f7954bdbccfa3",
+    "activateBaseTx": "0x885e2040f337959422b828116eb7f0e3c4b64361fa40f688a64a58160c9e102b",
+    "activateUniTx": "0x53fa647e2afe3089251cc17070ede1c36958650f2e951a6feeafc57362738dd3",
+    "wallClockMs": 6817
+  },
+  "bids": [
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 1,
+      "price": "990000000000000",
+      "filled": true,
+      "serial": 1,
+      "tokenId": "1000001",
+      "bidTx": "0x59f973898a8f2a0c665d5dc39bb07d2a4f47bd5ac6ff78613b6675c6c45686e1",
+      "lasnaTx": "0x85e305beaaee6bf2a4102926a1e124e634c3a92063d217b882639b2c73250867",
+      "settleTx": "0x57b61704ff5bf54ae1142292753a4503524958fedcd3620a8815d9ab19ff8f68",
+      "placedTs": 1795949310,
+      "decidedTs": 1795949310,
+      "settledTs": 1795949312,
+      "settleLatencyS": 2,
+      "wallClockMs": 6807
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 1,
+      "price": "982000000000000",
+      "filled": true,
+      "serial": 2,
+      "tokenId": "1000002",
+      "bidTx": "0x6e826eb58e7a3643285b5b73ba0b12840632b696e0db999ba66a0ba5138a9956",
+      "lasnaTx": "0xd54432e1df4bc69d7509f099601f17fef37056e80b852eda127cdaf6d6bcf167",
+      "settleTx": "0x34284d1bd2dcc5a841802e92f193c99431d2acd5b99bbadd5bfcce0ce8b0995e",
+      "placedTs": 1795949320,
+      "decidedTs": 1795949320,
+      "settledTs": 1795949323,
+      "settleLatencyS": 3,
+      "wallClockMs": 8199
+    }
+  ]
+}

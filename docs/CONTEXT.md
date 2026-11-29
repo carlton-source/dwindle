@@ -29,6 +29,8 @@ touching an integration.
 | lREACT faucet, Base Sepolia | 0x2afaFD298b23b62760711756088F75B7409f5967 | dev.reactive.network | not used |
 | Base L1StandardBridge (Sepolia) | 0xfd0Bf71F60660E2f608ed56e1659C450eB113120 | Base docs (reported), confirmed on chain | `OTHER_BRIDGE()` = 0x4200…0010; `depositETH(200000, 0x)` 0.3 ETH arrived ~4 min, 2026-11-28 |
 | Unichain L1StandardBridge (Sepolia) | 0xea58fcA6849d79EAd1f26608855c2D6407d54Ce2 | Unichain docs (reported), confirmed on chain | `OTHER_BRIDGE()` = 0x4200…0010; 0.3 ETH arrived ~2 min, 2026-11-28 |
+| **DwindleBook v1** | 0xB03e7032bF382a7281F24Beaa48f42Ef2287ED52 (Lasna) | `docs/evidence/v1/deployment.json` | E-8; deployed 2026-11-29 with 10 lREACT, solc 0.8.39 |
+| **DwindleDesk v1** | 0xC332F0D4205865ad1C5D777d3Eeb6A062df8B71B (Base Sepolia and Unichain Sepolia; deployer nonce 1 on both) | same | E-8; each funded with 0.02 ETH fee reserve; escrow in its own DwindleVault (`VAULT()`) |
 | Spike (frozen) | 0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1 on all three chains | `docs/evidence/spike/deployment.json` | E-1; compiled with solc 0.8.30 |
 
 ## Traps

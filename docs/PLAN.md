@@ -25,7 +25,7 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 
 ### M1 · Walking skeleton
 - [x] Contracts v1: `DwindleDesk` (per-second price, NFT lot per serial, escrow in a separate `DwindleVault`, reclaim after timeout, late fills voided, sale creation carried across by the book) and `DwindleBook` (one count per sale, duplicate guard, serial-numbered fills, sold-out closes both desks). 19 unit + fuzz tests and 4 invariants (256 runs × 500 calls) green; spike lint findings fixed — E-7
-- [ ] Deploy v1 to Lasna + Base Sepolia + Unichain Sepolia; addresses in `docs/evidence/` and CONTEXT. Done when one scripted bid on each chain completes the loop with hashes captured.
+- [x] v1 deployed: DwindleBook 0xB03e7032bF382a7281F24Beaa48f42Ef2287ED52 (Lasna), DwindleDesk 0xC332F0D4205865ad1C5D777d3Eeb6A062df8B71B (Base Sepolia and Unichain Sepolia). Live loop: sale created on Base opened on both chains via Reactive; one bid per chain filled with serials 1 and 2, lots minted — E-8 (`docs/evidence/v1/loop-2026-11-29T10-48-45Z.md`)
 - [ ] Chain read layer for the app (server-rendered last state + live updates), every value linked to its tx or read. Done when the page renders the book's `sold`/cap from Lasna with JS disabled.
 - [ ] Serial roll, three variants on real data; keep the strongest. Done when the chosen variant is committed and the other two are in `internal/design/`.
 - [ ] Browser-wallet bid on Base Sepolia from the deployed page. Done when a bid placed from the deployed URL shows decided → settled on screen, with links.
