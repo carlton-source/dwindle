@@ -5,7 +5,7 @@ import type { Hex } from "viem";
 import { chains, lasna, txUrl, type ChainKey } from "@/lib/deployment";
 import { eth, seconds, serial, shortHex, utc, utcDay } from "@/lib/format";
 import { priceAt, type BidRow, type SaleView } from "@/lib/read-sale";
-import { connect, sendBid, switchTo, waitForBid, WalletError, type PlacedBid } from "@/lib/wallet";
+import { connect, sendBid, sendReclaim, switchTo, waitForBid, waitForReceipt, WalletError, type PlacedBid } from "@/lib/wallet";
 import { Sheet } from "./sheet";
 
 const POLL_MS = 2000;
@@ -384,16 +384,46 @@ function BidPanel({ view, price, now }: { view: SaleView; price: bigint; now: nu
           {step.text}
         </p>
       )}
-      {step.kind === "placed" && <YourBid placed={step.bid} row={mine} now={now} />}
+      {step.kind === "placed" && (
+        <YourBid placed={step.bid} row={mine} now={now} reclaimAfter={view.params.reclaimAfter} account={account} />
+      )}
     </section>
   );
 }
 
-function YourBid({ placed, row, now }: { placed: PlacedBid; row: BidRow | null; now: number }) {
+function YourBid({
+  placed,
+  row,
+  now,
+  reclaimAfter,
+  account,
+}: {
+  placed: PlacedBid;
+  row: BidRow | null;
+  now: number;
+  reclaimAfter: number;
+  account: Hex | null;
+}) {
   const c = chains[placed.chain];
   const d = row?.decision;
   const s = row?.settlement;
   const waited = now - placed.placedAt;
+  const [reclaim, setReclaim] = useState<{ state: "idle" | "working" | "done" | "error"; text?: string }>({ state: "idle" });
+  const reclaimableIn = placed.placedAt + reclaimAfter - now;
+  const open = !s && !row?.reclaimed;
+  const takeBack = async () => {
+    if (!account) return;
+    try {
+      setReclaim({ state: "working", text: "Confirm in your wallet…" });
+      await switchTo(placed.chain);
+      const hash = await sendReclaim(placed.chain, account, placed.bidId);
+      setReclaim({ state: "working", text: `Sent. Waiting for ${c.name}…` });
+      await waitForReceipt(placed.chain, hash);
+      setReclaim({ state: "done", text: `Your ${eth(placed.paid, 9)} ETH is back on ${c.name}.` });
+    } catch (e) {
+      setReclaim({ state: "error", text: e instanceof WalletError ? e.message : "The reclaim didn't go through. Nothing changed; try again." });
+    }
+  };
   return (
     <div className="mt-5 border-t border-divider pt-4" aria-live="polite">
       <h3 className="text-body font-semibold lg:text-small">Your bid</h3>
@@ -425,6 +455,31 @@ function YourBid({ placed, row, now }: { placed: PlacedBid; row: BidRow | null; 
           )}
         </li>
       </ol>
+      {open && reclaim.state !== "done" && (
+        <div className="mt-3">
+          {reclaimableIn > 0 ? (
+            <p className="text-small text-text-muted">
+              Not settled yet. If it still isn&apos;t in <span className="num">{Math.ceil(reclaimableIn / 60)} min</span>, you can take your ETH back here.
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={takeBack}
+              disabled={reclaim.state === "working"}
+              className="min-h-11 w-full rounded-md border border-border px-4 text-body font-semibold transition-colors hover:bg-surface disabled:opacity-50"
+            >
+              {reclaim.state === "working" ? reclaim.text : `Take back ${eth(placed.paid, 9)} ETH`}
+            </button>
+          )}
+        </div>
+      )}
+      {row?.reclaimed && <p className="mt-3 text-small text-warning">Reclaimed: your ETH came back on {c.name}.</p>}
+      {reclaim.state === "done" && <p className="mt-3 text-small text-warning">{reclaim.text}</p>}
+      {reclaim.state === "error" && (
+        <p role="alert" className="mt-3 text-small text-danger">
+          {reclaim.text}
+        </p>
+      )}
     </div>
   );
 }

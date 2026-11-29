@@ -64,6 +64,24 @@ export async function sendBid(key: ChainKey, from: Hex, saleId: Hex, value: bigi
   }
 }
 
+/** Takes back a bid still unsettled after the sale's reclaim window. Returns the transaction hash. */
+export async function sendReclaim(key: ChainKey, from: Hex, bidId: string): Promise<Hex> {
+  const p = provider();
+  if (!p) throw new WalletError("No browser wallet found.");
+  const data = encodeFunctionData({ abi: deskAbi, functionName: "reclaim", args: [BigInt(bidId)] });
+  try {
+    return (await p.request({ method: "eth_sendTransaction", params: [{ from, to: chains[key].desk, data }] })) as Hex;
+  } catch (e) {
+    throw asWalletError(e);
+  }
+}
+
+export async function waitForReceipt(key: ChainKey, hash: Hex): Promise<void> {
+  const client = createPublicClient({ transport: http(chains[key].rpc) });
+  const r = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
+  if (r.status !== "success") throw new WalletError("The transaction reverted on chain.");
+}
+
 export async function waitForBid(key: ChainKey, txHash: Hex): Promise<PlacedBid> {
   const client = createPublicClient({ transport: http(chains[key].rpc) });
   const receipt = await client.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });
