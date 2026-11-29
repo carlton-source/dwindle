@@ -1,0 +1,6 @@
+{
+  "name": "Dwindle",
+  "thesis": "Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.",
+  "lede": "Bids arrive on Base Sepolia and Unichain Sepolia. One reactive contract on Reactive Lasna counts every unit, so each bid is filled with the next serial number or refunded on the chain it came from.",
+  "themeColor": "#16171a"
+}

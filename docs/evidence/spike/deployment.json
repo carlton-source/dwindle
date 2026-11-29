@@ -1,0 +1,16 @@
+{
+  "deployedAt": "2026-11-28T22:05:38Z",
+  "cap": 10,
+  "supplyBook": {
+    "chainId": 5318007,
+    "address": "0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1"
+  },
+  "bidDeskBase": {
+    "chainId": 84532,
+    "address": "0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1"
+  },
+  "bidDeskUnichain": {
+    "chainId": 1301,
+    "address": "0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1"
+  }
+}

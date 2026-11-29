@@ -1,0 +1,23 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.39"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+
+[rpc_endpoints]
+lasna = "${LASNA_RPC}"
+base_sepolia = "${BASE_SEPOLIA_RPC}"
+unichain_sepolia = "${UNICHAIN_SEPOLIA_RPC}"
+
+[fmt]
+line_length = 120
+
+[lint]
+# src/spike/ is frozen: it is the exact source of the deployed spike evidence (docs/evidence/spike/).
+# Its six findings are fixed in the real contracts, which lint with --deny warnings (D-005).
+ignore = ["src/spike/**"]
