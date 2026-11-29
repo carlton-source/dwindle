@@ -18,7 +18,7 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 - [x] Build decision, research dossier, thesis + name — D-001, D-002, D-003
 - [x] Riskiest dependency spiked: burst of 30 across two chains, cap 10 — E-2
 - [x] Build rules, gates (frontend + contracts) green locally, CI written — D-004
-- [ ] GitHub repo created (visibility per the user) and CI green on it — done when the Actions run for the first commit is green
+- [x] GitHub repo created: https://github.com/carlton-source/dwindle (public, user's choice) and CI green on it — E-5
 - [ ] Hello-world deployed to production on Vercel — done when the production URL serves the thesis h1 with JS disabled
 - [ ] Design bar: 3–5 best-in-class auction / launch / settlement interfaces captured into `internal/design/bar/` with `ui-audit.mjs` — done when the screenshots exist
 - [ ] Design direction locked: `impeccable shape`, tokens named in `globals.css` and listed in AGENTS.md — done when tokens are committed
