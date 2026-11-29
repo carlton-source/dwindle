@@ -17,7 +17,7 @@ against live state before anything is published.
 | C-10 | 33 contract tests, including four invariants over 256 runs × 500 random calls. | README badge and proof list | E-10; `forge test` 33 passed 2026-11-29 | verified | 2026-11-29 |
 | C-11 | A bid clicked on the live page with a scripted wallet minted Lot 013 on Base 9.6 s after the click. | README | E-17 | verified | 2026-11-29 |
 | C-12 | Read-only checks: Sale No. 3 book reads supply 10, sold 10, closed; token 3000010 exists on Unichain Sepolia and reverts on Base Sepolia; 3000011 exists nowhere; `audit.mjs` prints PASS. | README "Verify without trusting this README" | commands run 2026-11-29, this session | verified | 2026-11-29 |
-| C-13 | Film narration: on a fresh 2-lot sale, four bids at once (two per chain); Base gets No. 001 and Unichain gets No. 002; the other two find the count full; the followed Unichain bid came back on Unichain, whole, 3 s after it was placed. | demo video (docs/VIDEO.md) | E-18 | verified | 2026-11-29 |
+| C-13 | Film narration: on a fresh 2-lot sale, four bids within one second (two per chain); Lasna decides two in one block (9,559,545) and two in the next (9,559,546); Base gets No. 001 and Unichain gets No. 002; the followed Unichain bid came back whole 3 s after its bid block (69,128,747 → 69,128,750). The stall plate: a separate test deployment, bid never decided, reclaimed after the 300 s window, never delivered late. | demo video (docs/VIDEO.md) | E-18 (+ block reads of the four bids and two decisions, 2026-11-29), E-13 | verified | 2026-11-29 |
 
 ## Proofs
 | # | Date | Claim | Proof | Commit |
