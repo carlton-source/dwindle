@@ -1,10 +1,10 @@
 # State
-_Last verified: 2026-11-29 ~10:30 UTC at the foundation commit_
+_Last verified: 2026-11-29 ~11:10 UTC at 656cdbc_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
 **Milestone:** M0 · Rigged, done 2026-11-29 → **M1 · Walking skeleton** (checkpoint 2026-11-30 23:54 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** M1 chain read layer + serial roll (the uncut sheet) on real data from the v1 deployment, server-rendered with an "as of" stamp; then the browser-wallet bid (`docs/PLAN.md` M1).
-**Blocked on:** nothing.
+**Next action:** a real browser-wallet bid on https://dwindle-weld.vercel.app (last M1 item; needs a person with a wallet holding Base Sepolia or Unichain Sepolia ETH), then M2: reclaim button, batched settlement, public serial audit page, create-a-sale route.
+**Blocked on:** the user, for the wallet bid (no browser wallet in automation).
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
@@ -25,12 +25,14 @@ _Last verified: 2026-11-29 ~10:30 UTC at the foundation commit_
 | Repo | GitHub | https://github.com/carlton-source/dwindle (public) · CI green (E-5) | 2026-11-29 |
 | DwindleBook v1 | Reactive Lasna 5318007 | 0xB03e7032bF382a7281F24Beaa48f42Ef2287ED52 | 2026-11-29 |
 | DwindleDesk v1 | Base Sepolia 84532 + Unichain Sepolia 1301 | 0xC332F0D4205865ad1C5D777d3Eeb6A062df8B71B | 2026-11-29 |
-| Web app (starter floor, placeholder signature) | Vercel production, auto-deploys from main | https://dwindle-weld.vercel.app | 2026-11-29 |
+| Web app: live sale page (Sale No. 2), read layer, wallet bid | Vercel production, auto-deploys from main | https://dwindle-weld.vercel.app · ui-audit no FAIL (E-9) | 2026-11-29 |
+| Featured Sale No. 2 | both desks + book | saleId 0x24a4882a95d53b61a8aaf75e93ea7ae3a23c9a7cf0843b43917b08c83ce3862b · 8/100 sold (seeded, ours) | 2026-11-29 |
 
 Balances (2026-11-28, deployer): ~47.4 lREACT on Lasna, ~0.24 ETH on each of Base / Unichain Sepolia, ~0.2 ETH on Sepolia.
 
 ## Broken or unverified
-- The thesis wraps to 6 lines at 375 px (ui-audit WARN); fix in the UI pass.
+- Browser-wallet bid path: built (src/lib/wallet.ts), never exercised with a real wallet — unverified.
+- No reclaim button yet: the bid panel says a bidder can take an unsettled bid back, and the contract supports it, but the page offers no button (M2).
 
 ## Claims not yet verified
 - C-1 (the thesis) — needs the real contracts' reclaim path and public serial audit (D-003), then a live burst. The repo is public by the user's choice; the README frames the thesis as the goal and claims only the spike (C-3). Don't promote the site until C-1 is verified.
