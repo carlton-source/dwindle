@@ -1,10 +1,10 @@
 # State
-_Last verified: 2026-11-29 ~12:05 UTC at 6e57236_
+_Last verified: 2026-11-29 ~16:00 UTC at 4085fe6_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
 **Milestone:** M1 · Walking skeleton (all but the real-wallet bid) → **M2 · Core claim** (checkpoint 2026-12-03 00:16 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** the user tries bid / reclaim / create with a real wallet on the deployed page (closes M1's last item and M2's create item); meanwhile M3 UI pass prep. Keep the v2 book funded (17.3 lREACT on 2026-11-29; check `debt(address)` before judging).
-**Blocked on:** the user, for the wallet bid (no browser wallet in automation).
+**Next action:** M3 proof surface: README as the verification page (claims table first), then the demo video (scripted in docs/VIDEO.md). Optional evidence: capture a decided-but-unsettled note during a real batched burst. Keep the v2 book funded (check `debt(address)` before judging).
+**Blocked on:** nothing.
 
 ## Works (verified this session)
 | Capability | Verified by | Evidence |
@@ -16,6 +16,8 @@ _Last verified: 2026-11-29 ~12:05 UTC at 6e57236_
 | v1 contracts: 29 tests incl. 4 invariants (128k random calls) | `forge test` | E-7 |
 | v1 live loop: sale opens on both chains via Reactive; bids on each chain fill serials 1 and 2 | `node script/v1-loop.mjs` | E-8 |
 | v2 batched delivery: 30-bid burst in 7 callbacks, Unichain max 5 s; sell-out closes both chains | `node script/burst-v2.mjs` | E-11 |
+| Wallet bid through the UI (scripted EIP-1193 wallet, real txs): Lot 013 minted on Base 9.6 s after the click; refund race; create → opening → open | Playwright on the production build | E-15, E-16, E-17 |
+| UI pass: independent critic, five rounds, final SHIP (8/10 on all eight areas); production ui-audit no FAIL | `internal/design/review-5/`, `node scripts/ui-audit.mjs https://dwindle-weld.vercel.app` | E-17 |
 
 ## Deployed
 | What | Network | Address / URL | Last checked |
@@ -34,8 +36,8 @@ _Last verified: 2026-11-29 ~12:05 UTC at 6e57236_
 Funding (2026-11-29): v2 book 17.3 lREACT, debt 0; v2 desks 0.02 ETH fee reserve each. A book in debt drops bids silently (E-13). Earlier balances (2026-11-28, deployer): ~47.4 lREACT on Lasna, ~0.24 ETH on each of Base / Unichain Sepolia, ~0.2 ETH on Sepolia.
 
 ## Broken or unverified
-- Browser-wallet bid path: built (src/lib/wallet.ts), never exercised with a real wallet — unverified.
-- Reclaim button built but never exercised with a real wallet — unverified.
+- Bid, create and refund verified with a scripted wallet holding a project key (E-15–E-17); not yet with MetaMask in a human's browser.
+- Reclaim button: the reclaim itself is verified on chain (E-13), the button through the UI is not.
 
 ## Claims not yet verified
 - C-1 (the thesis) — needs the real contracts' reclaim path and public serial audit (D-003), then a live burst. The repo is public by the user's choice; the README frames the thesis as the goal and claims only the spike (C-3). Don't promote the site until C-1 is verified.
