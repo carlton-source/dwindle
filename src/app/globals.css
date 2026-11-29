@@ -2,21 +2,22 @@
 
 /*
  * Tokens: the only place raw values live (DESIGN-RULES.md, sections 7-9).
- * Tailwind turns each one into a utility: text-display, text-text-muted, bg-surface, max-w-page...
- * Contrast was measured: every text and state colour is at least 5.5:1 on both surfaces, in both
- * themes; border is at least 3:1. Re-measure when you change the palette.
+ * World: The Uncut Sheet (D-007) — security paper, intaglio ink, numbering-machine red, chain underprints.
+ * One light theme: the page is printed matter, read at a desk or on a phone in daylight (D-008).
+ * Contrast (measured on the built page with ui-audit): text and text-muted ≥ 4.5:1 on surface and surface-raised;
+ * border ≥ 3:1. Re-measure when a token changes.
  */
 @theme {
   /* Type: rem floors and ceilings, fluid between a 375 px phone and a 1440 px desktop. */
-  --text-display: clamp(2.25rem, 1.5rem + 3.2vw, 4.5rem);
-  --text-display--line-height: 1.08;
-  --text-h1: clamp(1.875rem, 1.4rem + 2vw, 3.25rem);
-  --text-h1--line-height: 1.12;
-  --text-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
-  --text-h2--line-height: 1.2;
-  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-display: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-h1: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --text-h1--line-height: 1.1;
+  --text-h2: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-h2--line-height: 1.25;
+  --text-h3: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --text-h3--line-height: 1.3;
-  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lede: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   --text-lede--line-height: 1.5;
   --text-body: 1rem;
   --text-body--line-height: 1.55;
@@ -25,47 +26,51 @@
   --text-label: 0.75rem;
   --text-label--line-height: 1.3;
 
-  /* Colour: semantic names only. */
-  --color-surface: oklch(0.99 0 0);
-  --color-surface-raised: oklch(0.965 0.003 260);
-  --color-text: oklch(0.21 0.012 260);
-  --color-text-muted: oklch(0.46 0.012 260);
-  --color-border: oklch(0.62 0.01 260); /* controls and focus-adjacent edges: 3:1 */
-  --color-divider: oklch(0.9 0.005 260); /* decorative lines only */
-  --color-accent: oklch(0.48 0.16 255);
-  --color-success: oklch(0.47 0.12 150);
-  --color-warning: oklch(0.5 0.11 70);
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-overpass-mono), ui-monospace, monospace;
+
+  /* Colour: semantic names; the world's names in comments. */
+  --color-surface: oklch(0.945 0.009 160); /* security paper */
+  --color-surface-raised: oklch(0.982 0.004 155); /* the sheet itself */
+  --color-surface-ink: oklch(0.255 0.035 172); /* intaglio shell (top bar) */
+  --color-text: oklch(0.255 0.035 172); /* intaglio green-black */
+  --color-text-muted: oklch(0.44 0.03 168);
+  --color-text-on-ink: oklch(0.96 0.008 160);
+  --color-border: oklch(0.58 0.025 166); /* controls: 3:1 on paper */
+  --color-divider: oklch(0.86 0.012 162); /* hairlines only */
+  --color-accent: oklch(0.52 0.2 24); /* numbering-machine red: serials and the bid action only */
+  --color-accent-strong: oklch(0.46 0.19 24);
+  --color-base: oklch(0.53 0.17 258); /* Base underprint */
+  --color-unichain: oklch(0.55 0.22 350); /* Unichain underprint */
+  --color-success: oklch(0.45 0.1 160);
+  --color-warning: oklch(0.5 0.11 70); /* refunds and reclaims: money coming back */
   --color-danger: oklch(0.5 0.19 27);
 
   /* Layout */
-  --container-page: 76rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-surface: oklch(0.17 0.008 260);
-    --color-surface-raised: oklch(0.22 0.01 260);
-    --color-text: oklch(0.95 0.005 260);
-    --color-text-muted: oklch(0.74 0.01 260);
-    --color-border: oklch(0.5 0.01 260);
-    --color-divider: oklch(0.3 0.01 260);
-    --color-accent: oklch(0.74 0.13 255);
-    --color-success: oklch(0.74 0.13 150);
-    --color-warning: oklch(0.8 0.12 75);
-    --color-danger: oklch(0.7 0.16 25);
-  }
+  --container-page: 80rem;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-border) var(--color-surface);
   }
 
   body {
-    background: var(--color-surface);
+    background-color: var(--color-surface);
+    /* guilloche underprint: a fine tint behind everything, never a frame */
+    background-image:
+      repeating-radial-gradient(circle at 12% 28%, oklch(0.255 0.035 172 / 0.035) 0 1px, transparent 1px 7px),
+      repeating-radial-gradient(circle at 88% 74%, oklch(0.255 0.035 172 / 0.025) 0 1px, transparent 1px 9px);
     color: var(--color-text);
+    font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
+  }
+
+  ::selection {
+    background: oklch(0.52 0.2 24 / 0.18);
+    color: var(--color-text);
   }
 
   /* Inputs at 16 px, or iOS zooms the page on focus. */
@@ -73,6 +78,11 @@
   select,
   textarea {
     font-size: max(1rem, 100%);
+  }
+
+  a {
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
   }
 
   :focus-visible {
@@ -89,5 +99,41 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+
+  /* A sold note carries its chain's underprint as a fine-line tint. */
+  .underprint-base {
+    background-image: repeating-linear-gradient(135deg, oklch(0.53 0.17 258 / 0.16) 0 1.5px, transparent 1.5px 5px);
+  }
+  .underprint-unichain {
+    background-image: repeating-linear-gradient(45deg, oklch(0.55 0.22 350 / 0.16) 0 1.5px, transparent 1.5px 5px);
+  }
+
+  /* The signature move: the numbering machine strikes when a fill settles. */
+  @keyframes stamp {
+    0% {
+      transform: scale(1.6);
+      opacity: 0;
+      filter: blur(2px);
+    }
+    55% {
+      transform: scale(0.94);
+      opacity: 1;
+      filter: blur(0);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .stamp-in {
+    animation: stamp 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
   }
 }

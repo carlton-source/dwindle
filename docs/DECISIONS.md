@@ -40,3 +40,19 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Why:** The user delegated the choice ("the one you think will win"). The sheet makes the thesis visible as the signature object (contiguous serials, each linked to its tx). It reads as a working sale for the Usefulness and Craft criteria, and it is distinct from every launchpad in `internal/design/bar/`. The latency story lives inside it as "decided" and "settled" seconds.
 **Alternatives:** Flower-Auction Clock (a dial competes with the readable price), Interchange Map (shows the loop but reads as infrastructure, not a sale), Two-Column Score (needs a legend), and the category standard.
 
+## D-008 · One light theme · 2026-11-29 · accepted
+**Decision:** The app ships one light theme (security paper), no dark variant. The starter's `prefers-color-scheme: dark` token set was removed.
+**Why:** The world is printed matter, read at a desk or on a phone in daylight. A second theme would need its own contrast pass for the guilloche, the underprints and the serial red, with no user need behind it. DESIGN-RULES §8 defines how a dark theme must be built if one is added; it doesn't require one.
+
+## D-009 · Exception: sheet notes below 44 px on touch screens · 2026-11-29 · accepted
+**Decision:** On phones and tablets the sheet shows 10 notes per row, so each sold-note link is about 31 × 40 px, under DESIGN-RULES §13's 44 px. All notes are above WCAG 2.2's 24 px minimum and not crowded (ui-audit: "0 under 24px and crowded").
+**Why:** Showing the whole supply at once is the signature component's job (the claim is visible as one contiguous run of serials). Larger notes would push most of the sheet below the fold. Every sold note is also reachable at full size through the bids table, whose links are 44 × 44 px.
+
+## D-010 · The sheet: dense press-sheet variant · 2026-11-29 · accepted
+**Decision:** Of three variants rendered on Sale No. 2's live data (grid 10 × 10, dense 20 × 5, wide notes 5 across), the dense one ships: the whole supply in one view, each sold note carrying its chain letter (B/U) as well as its underprint, so chain is never colour-only.
+**Evidence:** `internal/design/sheet-variants/` (all three, with the screenshot).
+
+## D-011 · Read path · 2026-11-29 · accepted
+**Decision:** Logs are read from publicnode for Base Sepolia and Unichain Sepolia (45k-block pages), and from Lasna's RPC in 9k pages. The home page server-renders the featured sale from a read cached for one minute and labelled with its read time; the client then polls `/api/sale/[saleId]` every 2 s.
+**Why:** sepolia.base.org caps `eth_getLogs` at 200 blocks and sepolia.unichain.org at 1,000 (measured 2026-11-29). All three hosts send CORS headers.
+
