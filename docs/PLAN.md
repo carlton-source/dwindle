@@ -35,7 +35,7 @@ Deadline source: https://dorahacks.io/hackathon/reactive-omni-buildathon/detail 
 - [x] Batched settlement measured against one-per-bid: 7 callbacks instead of 30, Unichain worst case 12 s → 5 s — D-012, E-11
 - [x] Sell-out closes the sale on both chains; late bids refused at the desk — E-11
 - [x] Reclaim button on the page (contract path tested in E-7; UI built, not yet exercised with a real wallet)
-- [ ] Reclaim demonstrated live: a bid left unsettled past its window, taken back on chain — done when a reclaim tx hash is in docs/evidence/
+- [x] Reclaim demonstrated live: underfunded book stalled a bid; bidder took it back after the window — E-13
 - [x] Public serial audit: `/audit/[saleId]` and `node contracts/script/audit.mjs <saleId>` (independent of the site) rebuild serials from Lasna's decisions and both chains' `ownerOf`; both PASS on Sale No. 4 (30/30) and Sale No. 5 — E-12
 - [ ] Create-a-sale route (D-006): built (`/create` → `/sale/[saleId]`, waits while Reactive opens it); not yet exercised with a real wallet — done when a sale created from the deployed page opens on both chains
 - [ ] Browser-wallet bid by a real person on the deployed page (from M1) — done when an outside wallet's bid shows decided → settled

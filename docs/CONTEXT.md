@@ -31,6 +31,7 @@ touching an integration.
 | Unichain L1StandardBridge (Sepolia) | 0xea58fcA6849d79EAd1f26608855c2D6407d54Ce2 | Unichain docs (reported), confirmed on chain | `OTHER_BRIDGE()` = 0x4200…0010; 0.3 ETH arrived ~2 min, 2026-11-28 |
 | **DwindleBook v2 (current)** | 0x9074B3BBfBF845f1Bd8083abaAdf3620B9292482 (Lasna) | `docs/evidence/v2/deployment.json` | E-11; 10 lREACT; batched delivery on Cron1 |
 | **DwindleDesk v2 (current)** | 0x723eD1731767F151cF83d1fd090CbCA18d03DDc3 (Base Sepolia and Unichain Sepolia) | same | E-11; adds `settleBatch` |
+| Stall-demo set (not for use) | book 0x19D8cec25164Ced3aAb6D25bCA75435fFAe1025c; desks 0xA6149b8b054B1555dc3c478BB272750dfdCadeb0 (Base), 0x44890F9aD3CAd2f053753F9E81Ff5829FF76D8a3 (Unichain) | `docs/evidence/stall-demo/deployment.json` | E-13 |
 | **DwindleBook v1** | 0xB03e7032bF382a7281F24Beaa48f42Ef2287ED52 (Lasna) | `docs/evidence/v1/deployment.json` | E-8; deployed 2026-11-29 with 10 lREACT, solc 0.8.39 |
 | **DwindleDesk v1** | 0xC332F0D4205865ad1C5D777d3Eeb6A062df8B71B (Base Sepolia and Unichain Sepolia; deployer nonce 1 on both) | same | E-8; each funded with 0.02 ETH fee reserve; escrow in its own DwindleVault (`VAULT()`) |
 | Spike (frozen) | 0x4ca332DA9bdE31a22e9fEBFF0e228DE27DF8a8E1 on all three chains | `docs/evidence/spike/deployment.json` | E-1; compiled with solc 0.8.30 |
@@ -46,6 +47,7 @@ touching an integration.
 - **The lREACT faucet keeps anything above its max payout**: 5 ETH in, at most 500 lREACT out. It paid 105 lREACT per ETH on 2026-11-28, not the documented 100.
 - **cast 1.8.3 `logs --json` prints an error envelope on stdout when it fails**; public RPCs cap `eth_getLogs` at 1000 blocks; macOS `seq` prints large numbers in scientific notation. (The burst harness uses raw JSON-RPC in 900-block pages.)
 - **zsh does not word-split** an unquoted `$var`; `set -- $pair` doesn't split. Use arrays or separate variables in ad-hoc shell.
+- **A reactive contract in debt receives nothing, and missed events are not replayed** after the debt is paid (E-13). Keep the book funded and watch `debt(address)` on the system contract; one bid's react + settle cost ~0.012 lREACT and a sale registration ~0.026 on 2026-11-29. Bids that land during debt can only come back by reclaim.
 - **Reactive Cron:** Cron1 (every Lasna block) is emitted by the legacy system contract 0x0000000000000000000000000000000000fffFfF with topic0 0xf02d6ea5c22a71cffe930a4523fcb4f129be6c804db50e4202fb4e0b07ccb514; Cron10 0x04463f7c…b687. Observed every block on Lasna with empty data (the docs say a block number is in data). Subscribing and unsubscribing from inside react() works (E-11). Billed per tick, so subscribe only while needed. (dev.reactive.network, "Subscribing To CRON Events")
 - **sepolia.base.org caps eth_getLogs at 200 blocks, sepolia.unichain.org at 1,000;** publicnode allows ≥50k for both; Lasna ~10k.
 - **Bare `forge lint` exits 0 with findings;** the gate needs `--deny warnings`.
