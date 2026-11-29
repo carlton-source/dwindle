@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-11-29 ~11:40 UTC at 1da0449_
+_Last verified: 2026-11-29 ~12:05 UTC at 6e57236_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
 **Milestone:** M1 · Walking skeleton (all but the real-wallet bid) → **M2 · Core claim** (checkpoint 2026-12-03 00:16 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** public serial audit page + script (M2), then the create-a-sale route; the user to try one wallet bid on the deployed page.
+**Next action:** the user tries bid / reclaim / create with a real wallet on the deployed page (closes M1's last item and M2's create item); meanwhile M3 UI pass prep. Keep the v2 book funded (17.3 lREACT on 2026-11-29; check `debt(address)` before judging).
 **Blocked on:** the user, for the wallet bid (no browser wallet in automation).
 
 ## Works (verified this session)
@@ -31,7 +31,7 @@ _Last verified: 2026-11-29 ~11:40 UTC at 1da0449_
 | DwindleBook v2 | Reactive Lasna | 0x9074B3BBfBF845f1Bd8083abaAdf3620B9292482 | 2026-11-29 |
 | DwindleDesk v2 | Base Sepolia + Unichain Sepolia | 0x723eD1731767F151cF83d1fd090CbCA18d03DDc3 | 2026-11-29 |
 
-Balances (2026-11-28, deployer): ~47.4 lREACT on Lasna, ~0.24 ETH on each of Base / Unichain Sepolia, ~0.2 ETH on Sepolia.
+Funding (2026-11-29): v2 book 17.3 lREACT, debt 0; v2 desks 0.02 ETH fee reserve each. A book in debt drops bids silently (E-13). Earlier balances (2026-11-28, deployer): ~47.4 lREACT on Lasna, ~0.24 ETH on each of Base / Unichain Sepolia, ~0.2 ETH on Sepolia.
 
 ## Broken or unverified
 - Browser-wallet bid path: built (src/lib/wallet.ts), never exercised with a real wallet — unverified.
