@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { SaleBoard } from "@/components/sale-board";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
+import { HowItWorks } from "@/components/how-it-works";
 import { featuredSale } from "@/lib/deployment";
 import { readSale } from "@/lib/read-sale";
 
@@ -10,6 +11,13 @@ async function featured() {
   "use cache";
   cacheLife("minutes");
   return readSale(featuredSale.saleId, featuredSale.fromBlock);
+}
+
+/** The newest minted lot of the featured sale, for "What you receive". */
+function latestLot(view: Awaited<ReturnType<typeof featured>>) {
+  if ("error" in view) return null;
+  const b = view.bids.find((x) => x.settlement?.filled && (x.decision?.serial || x.settlement.serial));
+  return b ? { saleNo: view.saleNo, serial: b.decision?.serial || b.settlement!.serial, chain: b.chain } : null;
 }
 
 export default async function Home() {
@@ -22,7 +30,10 @@ export default async function Home() {
           <h1 className="display text-[clamp(2.25rem,1.9rem+1.6vw,3.25rem)] leading-[1.05] text-balance">Never one unit too many.</h1>
           <p className="mt-2 text-lede text-pretty text-text-muted">
             <span className="text-text">One supply sells on two chains at once, and every losing bid comes back on its own chain.</span>{" "}
-            Bids land on Base Sepolia or Unichain Sepolia; one reactive contract on Reactive Lasna counts every lot.
+            Bids land on Base Sepolia or Unichain Sepolia; one reactive contract on Reactive Lasna counts every lot.{" "}
+            <a href="#how-it-works" className="font-semibold whitespace-nowrap text-text underline decoration-1 underline-offset-4 hover:decoration-2">
+              How it works
+            </a>
           </p>
         </div>
         <div className="mt-6">
@@ -35,6 +46,7 @@ export default async function Home() {
             <SaleBoard initial={view} />
           )}
         </div>
+        <HowItWorks reclaimMinutes={"error" in view ? null : view.params.reclaimAfter / 60} exampleLot={latestLot(view)} />
       </main>
       <SiteFooter />
     </>
