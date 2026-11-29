@@ -168,7 +168,7 @@ contract DwindleTest is DwindleBase {
         _capture();
         // deliver in an order that alternates chains from the back
         while (pendingLogs.length > 0) _relay(pendingLogs.length - 1);
-        _deliverAll();
+        _drain();
 
         uint256 minted;
         for (uint256 serial = 1; serial <= 10; serial++) {
@@ -234,8 +234,7 @@ contract DwindleTest is DwindleBase {
         deskBase.bid{value: price}(saleId);
         RejectingBidder rej = new RejectingBidder();
         rej.bid{value: price}(deskBase, saleId);
-        _relayAll();
-        _deliverAll();
+        _drain();
         assertEq(deskBase.claimable(address(rej)), price);
         assertEq(address(deskBase.VAULT()).balance, 2 * price);
     }
@@ -264,7 +263,7 @@ contract DwindleTest is DwindleBase {
         while (pendingLogs.length > 0) _relay(0);
         vm.expectEmit(true, true, false, true, address(deskBase));
         emit DwindleDesk.FillVoided(bidId, saleId, 1);
-        _deliverAll();
+        _drain();
         assertEq(_owner(deskBase, _lot(1, 1)), address(0));
         assertEq(address(deskBase.VAULT()).balance, 0);
     }
@@ -313,6 +312,91 @@ contract DwindleTest is DwindleBase {
         book.react(r);
         vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, address(this), SYSTEM_ADDR));
         book.react(r);
+    }
+
+    // ------------------------------------------------------------ batched delivery (v2)
+
+    /// A burst of 15 bids per chain in one Lasna block: one fast callback per chain, then batches of at most 12
+    /// on Cron1 ticks, instead of 30 callbacks. The tick subscription exists only while something is queued.
+    function test_burstIsDeliveredInBatchesOnCronTicks() public {
+        uint256 saleId = _openSale(deskBase, 100);
+        uint256 before = sys.callbackCount();
+        uint256 price = deskBase.priceNow(saleId);
+        for (uint256 i = 0; i < 15; i++) {
+            address bidder = address(uint160(0x2000 + i));
+            vm.deal(bidder, 1 ether);
+            vm.startPrank(bidder);
+            deskBase.bid{value: price}(saleId);
+            deskUni.bid{value: price}(saleId);
+            vm.stopPrank();
+        }
+        _relayAll();
+        assertEq(sys.callbackCount() - before, 2, "one fast-path callback per chain");
+        assertEq(book.queued(BASE), 14);
+        assertEq(book.queued(UNI), 14);
+        assertTrue(book.cronOn());
+        assertEq(sys.cronSubscribed(), 1);
+
+        _deliverAll();
+        _tick(); // 12 + 12
+        assertEq(book.queued(BASE), 2);
+        _tick(); // 2 + 2, then the tick unsubscribes
+        assertEq(book.queued(BASE) + book.queued(UNI), 0);
+        assertFalse(book.cronOn());
+        assertEq(sys.cronSubscribed(), 0);
+        _deliverAll();
+
+        assertEq(sys.callbackCount() - before, 6, "30 outcomes in 6 callbacks");
+        for (uint256 serial = 1; serial <= 30; serial++) {
+            bool onBase = _owner(deskBase, _lot(1, serial)) != address(0);
+            bool onUni = _owner(deskUni, _lot(1, serial)) != address(0);
+            assertTrue(onBase != onUni, "each serial minted on exactly one chain");
+        }
+    }
+
+    function test_quietBidsTakeTheFastPathAndNeverStartTheTick() public {
+        uint256 saleId = _openSale(deskBase, 10);
+        uint256 price = deskBase.priceNow(saleId);
+        for (uint256 i = 0; i < 3; i++) {
+            vm.roll(vm.getBlockNumber() + 1);
+            vm.prank(alice);
+            deskBase.bid{value: price}(saleId);
+            _relayAll();
+            _deliverAll();
+        }
+        assertFalse(book.cronOn());
+        assertEq(sys.cronSubscribed(), 0);
+        assertEq(deskBase.balanceOf(alice), 3);
+    }
+
+    function test_aLaterBidCarriesTheQueueWithoutATick() public {
+        uint256 saleId = _openSale(deskBase, 10);
+        uint256 price = deskBase.priceNow(saleId);
+        vm.startPrank(alice);
+        deskUni.bid{value: price}(saleId);
+        deskUni.bid{value: price}(saleId);
+        vm.stopPrank();
+        _relayAll(); // 1 fast, 1 queued
+        assertEq(book.queued(UNI), 1);
+        vm.roll(vm.getBlockNumber() + 1);
+        vm.prank(bob);
+        deskUni.bid{value: price}(saleId);
+        _relayAll(); // next block: carries the queue, including itself
+        assertEq(book.queued(UNI), 0);
+        _deliverAll();
+        assertEq(deskUni.balanceOf(alice) + deskUni.balanceOf(bob), 3);
+    }
+
+    function test_batchRejectsMismatchedArraysAndWrongSender() public {
+        uint256[] memory ids = new uint256[](2);
+        bool[] memory filled = new bool[](1);
+        uint256[] memory serials = new uint256[](2);
+        vm.expectRevert(DwindleDesk.BatchMismatch.selector);
+        vm.prank(PROXY_BASE);
+        deskBase.settleBatch(address(book), ids, filled, serials);
+        vm.expectRevert(abi.encodeWithSelector(AbstractCallback.CallbackNotAuthorized.selector, alice, address(book)));
+        vm.prank(PROXY_BASE);
+        deskBase.settleBatch(alice, ids, filled, serials);
     }
 
     // ------------------------------------------------------------ money

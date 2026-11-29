@@ -15,6 +15,8 @@ interface IDwindleDesk {
     function registerSale(address book, uint256 saleId, uint64 saleNo, address seller, SaleParams calldata p) external;
     function closeSale(address book, uint256 saleId) external;
     function settle(address book, uint256 bidId, bool filled, uint256 serial) external;
+    function settleBatch(address book, uint256[] calldata bidIds, bool[] calldata filled, uint256[] calldata serials)
+        external;
 }
 
 /// @title DwindleDesk (one per L2)
@@ -102,6 +104,8 @@ contract DwindleDesk is AbstractCallback, ERC721, ReentrancyGuardTransient, IDwi
     event Reclaimed(uint256 indexed bidId, uint256 indexed saleId, address indexed bidder, uint256 amount);
     event RefundCredited(address indexed account, uint256 amount);
     event ProceedsWithdrawn(uint256 indexed saleId, address indexed to, uint256 amount);
+    /// @notice One batched settlement callback carried `count` outcomes.
+    event BatchSettled(uint256 count);
 
     error SaleNotActive(uint256 saleId);
     error SaleNotStarted(uint256 saleId, uint256 startTime);
@@ -112,6 +116,7 @@ contract DwindleDesk is AbstractCallback, ERC721, ReentrancyGuardTransient, IDwi
     error TooEarly(uint256 reclaimableAt);
     error NothingToClaim();
     error ZeroAddress();
+    error BatchMismatch();
 
     /// @param callbackProxy_ Reactive callback proxy on this chain (docs/CONTEXT.md).
     /// @param book_ DwindleBook's address on Lasna, precomputed from the deployer's Lasna nonce.
@@ -197,33 +202,33 @@ contract DwindleDesk is AbstractCallback, ERC721, ReentrancyGuardTransient, IDwi
     /// @notice Settlement from the book: fill with `serial`, or refund.
     function settle(address book, uint256 bidId, bool filled, uint256 serial)
         external
+        nonReentrant
         onlyServiceProvider
         onlyCallbackSender(book)
     {
-        Bid storage b = bids[bidId];
-        if (b.state != BidState.Open) {
-            if (b.state == BidState.Reclaimed && filled) emit FillVoided(bidId, b.saleId, serial);
-            else emit SettleIgnored(bidId, b.state, filled, serial);
-            return;
+        (address to, uint256 amount) = _settle(bidId, filled, serial);
+        if (amount > 0) _payOut(to, amount);
+    }
+
+    /// @notice Settlement of several bids in one callback. The book batches a burst so that one relayer transaction
+    /// carries many outcomes instead of one transaction per bid.
+    function settleBatch(address book, uint256[] calldata bidIds, bool[] calldata filled, uint256[] calldata serials)
+        external
+        nonReentrant
+        onlyServiceProvider
+        onlyCallbackSender(book)
+    {
+        uint256 n = bidIds.length;
+        if (n != filled.length || n != serials.length) revert BatchMismatch();
+        // Effects for every outcome first (states, mints, events), then the refund pushes.
+        address[] memory to = new address[](n);
+        uint256[] memory amount = new uint256[](n);
+        for (uint256 i = 0; i < n; ++i) {
+            (to[i], amount[i]) = _settle(bidIds[i], filled[i], serials[i]);
         }
-        Sale storage s = _sales[b.saleId];
-        if (filled) {
-            uint256 tokenId = uint256(s.saleNo) * LOT_ID_BASE + serial;
-            if (serial == 0 || serial > s.p.supply || _ownerOf(tokenId) != address(0)) {
-                emit SerialRejected(bidId, b.saleId, serial);
-                return;
-            }
-            b.state = BidState.Filled;
-            s.proceeds += b.paid;
-            emit Settled(bidId, b.saleId, b.bidder, true, serial, tokenId);
-            // Deliberately not _safeMint: a receiver hook would let a contract bidder revert or burn gas inside
-            // the settlement callback and leave its own bid stuck. Every lot goes to the address that paid for it.
-            // forge-lint: disable-next-line(unsafe-oz-erc721-mint)
-            _mint(b.bidder, tokenId);
-        } else {
-            b.state = BidState.Refunded;
-            emit Settled(bidId, b.saleId, b.bidder, false, 0, 0);
-            _payOut(b.bidder, b.paid);
+        emit BatchSettled(n);
+        for (uint256 i = 0; i < n; ++i) {
+            if (amount[i] > 0) _payOut(to[i], amount[i]);
         }
     }
 
@@ -278,6 +283,36 @@ contract DwindleDesk is AbstractCallback, ERC721, ReentrancyGuardTransient, IDwi
 
     // ---------------------------------------------------------------- internals
 
+    /// @dev One outcome, effects only. A bid that is no longer open is never settled twice; a fill after a reclaim
+    /// is voided. Returns the refund the caller must push (zero for a fill or an ignored outcome).
+    function _settle(uint256 bidId, bool filled, uint256 serial) internal returns (address refundTo, uint256 refund) {
+        Bid storage b = bids[bidId];
+        if (b.state != BidState.Open) {
+            if (b.state == BidState.Reclaimed && filled) emit FillVoided(bidId, b.saleId, serial);
+            else emit SettleIgnored(bidId, b.state, filled, serial);
+            return (address(0), 0);
+        }
+        Sale storage s = _sales[b.saleId];
+        if (filled) {
+            uint256 tokenId = uint256(s.saleNo) * LOT_ID_BASE + serial;
+            if (serial == 0 || serial > s.p.supply || _ownerOf(tokenId) != address(0)) {
+                emit SerialRejected(bidId, b.saleId, serial);
+                return (address(0), 0);
+            }
+            b.state = BidState.Filled;
+            s.proceeds += b.paid;
+            emit Settled(bidId, b.saleId, b.bidder, true, serial, tokenId);
+            // Deliberately not _safeMint: a receiver hook would let a contract bidder revert or burn gas inside
+            // the settlement callback and leave its own bid stuck. Every lot goes to the address that paid for it.
+            // forge-lint: disable-next-line(unsafe-oz-erc721-mint)
+            _mint(b.bidder, tokenId);
+        } else {
+            b.state = BidState.Refunded;
+            emit Settled(bidId, b.saleId, b.bidder, false, 0, 0);
+            return (b.bidder, b.paid);
+        }
+    }
+
     function _deposit(uint256 amount) internal {
         (bool ok,) = address(VAULT).call{value: amount}("");
         if (!ok) revert TransferFailed();
@@ -285,6 +320,9 @@ contract DwindleDesk is AbstractCallback, ERC721, ReentrancyGuardTransient, IDwi
 
     /// @dev Pushes from the vault with a gas cap; a recipient that refuses gets a claimable credit instead.
     function _payOut(address to, uint256 amount) internal {
+        // settleBatch calls this in a loop bounded by the book's MAX_BATCH; the push is gas-capped and a refusal
+        // becomes a claimable credit, so one recipient can't block the rest.
+        // forge-lint: disable-next-line(calls-loop)
         if (!VAULT.release(to, amount, REFUND_GAS)) {
             claimable[to] += amount;
             // The failure is only known after the call. Reentry is closed: every state-changing entry point is

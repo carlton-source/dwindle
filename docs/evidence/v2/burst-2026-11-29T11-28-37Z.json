@@ -1,0 +1,416 @@
+{
+  "stamp": "2026-11-29T11-28-37Z",
+  "pass": false,
+  "checks": {
+    "every bid placed and decided exactly once on Lasna": false,
+    "every bid settled on its own chain": false,
+    "exactly 10 filled": true,
+    "serials are exactly 1..10, each on one chain": true,
+    "20 refunded on their own chains": false
+  },
+  "saleId": "0x29b3e96ee7eca802acf094f05cdd9e1aa6880f422f05b5d89d7e996261ee4681",
+  "supply": 10,
+  "perChain": 15,
+  "sent": 30,
+  "sendErrors": [],
+  "allSettledMs": 301568,
+  "latency": {
+    "base": {
+      "n": 8,
+      "p50": 2,
+      "p90": 3,
+      "max": 3
+    },
+    "unichain": {
+      "n": 12,
+      "p50": 4,
+      "p90": 4,
+      "max": 4
+    },
+    "note": "settlement block timestamp minus bid block timestamp, same chain, 1 s granularity"
+  },
+  "callbacks": {
+    "base": {
+      "settleTransactions": 4,
+      "batchSizes": [
+        3,
+        3
+      ]
+    },
+    "unichain": {
+      "settleTransactions": 6,
+      "batchSizes": [
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "dispatched": [
+    {
+      "chainId": 1301,
+      "count": 1,
+      "batched": false,
+      "tx": "0x507783b5dfb3cbe336877f6d3d6f9af7cc6a1c370f1be2b7fcbfb3bdeaee3ae1"
+    },
+    {
+      "chainId": 1301,
+      "count": 3,
+      "batched": true,
+      "tx": "0x49337c2572296de333554f8acc0eca7086474f6824336ef2f110b629c32f182e"
+    },
+    {
+      "chainId": 84532,
+      "count": 1,
+      "batched": false,
+      "tx": "0xde52f045547ae9957cda275d1173dcf7cc53b33e2b8d4e5fb5d96c1e9d870d4e"
+    },
+    {
+      "chainId": 84532,
+      "count": 3,
+      "batched": true,
+      "tx": "0x527b158add3bc9a9d28e9db3c89a0177973b46378da6ba5ba39feae750267641"
+    },
+    {
+      "chainId": 1301,
+      "count": 1,
+      "batched": false,
+      "tx": "0xf189730751538c379cf47eaa08db1403be2b1c1e44ec7ebb552154459fca7f57"
+    },
+    {
+      "chainId": 1301,
+      "count": 3,
+      "batched": true,
+      "tx": "0x0946ae98cf53579caa007cb9c8fe142d7e6f3815b1fb4e83d6eb69ce1bca8246"
+    },
+    {
+      "chainId": 84532,
+      "count": 1,
+      "batched": false,
+      "tx": "0x98433d5cfffa37434d691d2632cf476bcfcb177cf646b04f48c04b2733771e02"
+    },
+    {
+      "chainId": 84532,
+      "count": 3,
+      "batched": true,
+      "tx": "0x100e555f1e13b771f233c22a206a40c4c640289b272c64b07f3dbdf4341e6a0a"
+    },
+    {
+      "chainId": 1301,
+      "count": 1,
+      "batched": false,
+      "tx": "0x873f99e2d2e96fdde1c817292205e3697eb980f142d15c147923a75bf8feba20"
+    },
+    {
+      "chainId": 1301,
+      "count": 3,
+      "batched": true,
+      "tx": "0x37d2aab248f92e1e22b9aabd25deee9026259e64ec6b93e927399fb98928396b"
+    }
+  ],
+  "cronSwitches": [
+    {
+      "on": true,
+      "tx": "0xaa9147b5fe65cec91f8e14ea604ee9705bf54c84cc4e22c9e233a020cea26067"
+    },
+    {
+      "on": false,
+      "tx": "0x49337c2572296de333554f8acc0eca7086474f6824336ef2f110b629c32f182e"
+    },
+    {
+      "on": true,
+      "tx": "0x0438b2c25101281ab5cf779e28a54c5b9bab95998c57c4fd104c170eabd9890e"
+    },
+    {
+      "on": false,
+      "tx": "0x527b158add3bc9a9d28e9db3c89a0177973b46378da6ba5ba39feae750267641"
+    },
+    {
+      "on": true,
+      "tx": "0x19683a2f8004fb8cbfab4da8987a5d21df9e4699b7a97a27bb36066983e264d1"
+    },
+    {
+      "on": false,
+      "tx": "0x0946ae98cf53579caa007cb9c8fe142d7e6f3815b1fb4e83d6eb69ce1bca8246"
+    },
+    {
+      "on": true,
+      "tx": "0xcbaf9ae49471408bb8eb2f6275f9d2f82e66ee63164a5191a864f355f8f4344b"
+    },
+    {
+      "on": false,
+      "tx": "0x100e555f1e13b771f233c22a206a40c4c640289b272c64b07f3dbdf4341e6a0a"
+    },
+    {
+      "on": true,
+      "tx": "0x40ee1eaabf6438091d5ae4d4aa8880c71ccb76f586e63d3dbcb66c7a1d66d6a5"
+    },
+    {
+      "on": false,
+      "tx": "0x37d2aab248f92e1e22b9aabd25deee9026259e64ec6b93e927399fb98928396b"
+    }
+  ],
+  "deployment": {
+    "deployedAt": "2026-11-29T11:15:54Z",
+    "commit": "40af998",
+    "book": {
+      "chainId": 5318007,
+      "address": "0x9074B3BBfBF845f1Bd8083abaAdf3620B9292482",
+      "tx": "0x10019b10bdd156095fc2e2ea88d86fd6c2686ffc9d3c84e0a141f7eb23727fed"
+    },
+    "deskBase": {
+      "chainId": 84532,
+      "address": "0x723eD1731767F151cF83d1fd090CbCA18d03DDc3",
+      "vault": "0xD212Cb3896c21E97eB3EFb98CbDFcAcad4EEF86E",
+      "tx": "0x46843f6b5e4b5563a29b8c8a851a0a4f923d0aa91398ff348b52c626678fbb45"
+    },
+    "deskUnichain": {
+      "chainId": 1301,
+      "address": "0x723eD1731767F151cF83d1fd090CbCA18d03DDc3",
+      "vault": "0xD212Cb3896c21E97eB3EFb98CbDFcAcad4EEF86E",
+      "tx": "0x0992008782119e7cf3eff1b72d14c6e342518462c9426dfe67f71c21005c5446"
+    }
+  },
+  "bids": [
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 12,
+      "bidTx": "0xd17d13f0708a6b301b24b51f6504b07db7fe7f5dc2330d3d6edc0030a81282d2",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 5,
+      "settleTx": "0x39a8950c3a45a008e13dabf074ad0b7fbe314b663018ababa3e1b2c76c09593f",
+      "settledTs": 1795951406,
+      "latencyS": 2
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 13,
+      "bidTx": "0x1585485b506dac1e51960c538223a99b1395cc627d1c28465c4f5606191d4424",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 6,
+      "settleTx": "0x102512f760583cee618c8cc9b4d61dff69d3e26158d39f801f93a88c40981814",
+      "settledTs": 1795951407,
+      "latencyS": 3
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 14,
+      "bidTx": "0xdceb82d1aab6486d1808f0baa02865de0a802c37d8f5833dc89f71d425464591",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 7,
+      "settleTx": "0x102512f760583cee618c8cc9b4d61dff69d3e26158d39f801f93a88c40981814",
+      "settledTs": 1795951407,
+      "latencyS": 3
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 15,
+      "bidTx": "0x3efa90ca66aac570cd016c185c6c5b9d1ce04ea919cc97ee32e8d890553859ec",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 8,
+      "settleTx": "0x102512f760583cee618c8cc9b4d61dff69d3e26158d39f801f93a88c40981814",
+      "settledTs": 1795951407,
+      "latencyS": 3
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 16,
+      "bidTx": "0x70320477b1df1ee8c9c0f1e0f74025c13af8bd4d81b07c1f8327cd347c1f5e4d",
+      "placedTs": 1795951407,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0x01786d14f9854bb19cfe35ce9e8c01fed66c4b568b03c1b6cd9e1654e4a24fd4",
+      "settledTs": 1795951408,
+      "latencyS": 1
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 17,
+      "bidTx": "0x3ab1cffbdfab288cd10c258a20b52e8372f66523c407b1441828455266809e0c",
+      "placedTs": 1795951407,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xe64ec251a5c80d81f2c3fd22dc8d9b3c798831f3b96c1fd62ff0817a339f1850",
+      "settledTs": 1795951409,
+      "latencyS": 2
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 18,
+      "bidTx": "0x7a3968b9d983ed6fae1b384dc06e412af567370e87f05c2cb2ea7ed784aeda2b",
+      "placedTs": 1795951407,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xe64ec251a5c80d81f2c3fd22dc8d9b3c798831f3b96c1fd62ff0817a339f1850",
+      "settledTs": 1795951409,
+      "latencyS": 2
+    },
+    {
+      "chain": "Base Sepolia",
+      "chainId": 84532,
+      "bidId": 19,
+      "bidTx": "0xa870c49b8cd6cce183bfca7e1981874c6124543fd385af6c194a72ec3d7953d9",
+      "placedTs": 1795951407,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xe64ec251a5c80d81f2c3fd22dc8d9b3c798831f3b96c1fd62ff0817a339f1850",
+      "settledTs": 1795951409,
+      "latencyS": 2
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 16,
+      "bidTx": "0x6552443a8ce02746c99d41a46fb0dc30bfde565b25bc92d317b02e7b5c2735b2",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 1,
+      "settleTx": "0x8d0ed18ca47f4ef9ea209b12b2629076c9d0c7e8739f1a7cb65e1cafee3514be",
+      "settledTs": 1795951406,
+      "latencyS": 2
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 17,
+      "bidTx": "0x46eb4f717f7515175aba5e26cd14be8331fe78a2111cdbbc7b624be399d456d9",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 2,
+      "settleTx": "0x7eaa599a1a0a7dfe012a2ab86b8761d62c6bb3bc4a6949676235a8a1e81b956f",
+      "settledTs": 1795951407,
+      "latencyS": 3
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 18,
+      "bidTx": "0xb6772c177a3b3372f3d14a0f356889f1cf2547064c2901bc955060825d19dc1f",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 3,
+      "settleTx": "0x7eaa599a1a0a7dfe012a2ab86b8761d62c6bb3bc4a6949676235a8a1e81b956f",
+      "settledTs": 1795951407,
+      "latencyS": 3
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 19,
+      "bidTx": "0x1294f5812c4d029b5d5043b0353d7c24e861b0efcc405def3e0f4b3a38555076",
+      "placedTs": 1795951404,
+      "filled": true,
+      "serial": 4,
+      "settleTx": "0x7eaa599a1a0a7dfe012a2ab86b8761d62c6bb3bc4a6949676235a8a1e81b956f",
+      "settledTs": 1795951407,
+      "latencyS": 3
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 20,
+      "bidTx": "0x2bc2aac793c0e533a3b776f2891d722ca562fa2531071ef1ccea2a9004235166",
+      "placedTs": 1795951406,
+      "filled": true,
+      "serial": 9,
+      "settleTx": "0xb2f40e9d0a9dcd3e663b949b21bd8c8a3206d9fd308f394d6a0040c0c1c1d9ea",
+      "settledTs": 1795951408,
+      "latencyS": 2
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 21,
+      "bidTx": "0xb61ff1b1d050f20f9d8f5eac3d254196c1f30fe2ee4441d996d3845673287b55",
+      "placedTs": 1795951406,
+      "filled": true,
+      "serial": 10,
+      "settleTx": "0xf230be43cc2d674151138abb3d7535ce428c015381093859473ba3a2272b47e9",
+      "settledTs": 1795951410,
+      "latencyS": 4
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 22,
+      "bidTx": "0x184c77046ead15a380c7012e23495862c9aa7d65c786cf96e14f4c13ff8a84c9",
+      "placedTs": 1795951406,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xf230be43cc2d674151138abb3d7535ce428c015381093859473ba3a2272b47e9",
+      "settledTs": 1795951410,
+      "latencyS": 4
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 23,
+      "bidTx": "0xdc2afc278fafde97214c2a9d61972222cf9b85a200fa8e8b8a894c97e10d8cf0",
+      "placedTs": 1795951406,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xf230be43cc2d674151138abb3d7535ce428c015381093859473ba3a2272b47e9",
+      "settledTs": 1795951410,
+      "latencyS": 4
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 24,
+      "bidTx": "0x733842728e0f5ad6a6aa7ffb2bd15b2b9f89af0fbfc733ed9bcfb66af95dddb0",
+      "placedTs": 1795951408,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0x365783d78ed8ff18d8d8dde6ac7ba33e0a6bd9c36d025c7085ca0db8afb96f0e",
+      "settledTs": 1795951411,
+      "latencyS": 3
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 25,
+      "bidTx": "0x78251a9b574cdfd011107f2d9327d1a9ee397cba964e7c053e8c430e481ae774",
+      "placedTs": 1795951408,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xf479d0c2c2acedf5a9a57a2d66b9e8d5c079599b760641950e60eeab3bf0b7f3",
+      "settledTs": 1795951412,
+      "latencyS": 4
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 26,
+      "bidTx": "0x9f346bc70986419991045e16836ad6baedad6cbd794e14a6be71ce419549045a",
+      "placedTs": 1795951408,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xf479d0c2c2acedf5a9a57a2d66b9e8d5c079599b760641950e60eeab3bf0b7f3",
+      "settledTs": 1795951412,
+      "latencyS": 4
+    },
+    {
+      "chain": "Unichain Sepolia",
+      "chainId": 1301,
+      "bidId": 27,
+      "bidTx": "0xa0162d52c8ac335f96c7d319c6f99049634aad1e87f9bcf52e548b11fdc85e60",
+      "placedTs": 1795951408,
+      "filled": false,
+      "serial": 0,
+      "settleTx": "0xf479d0c2c2acedf5a9a57a2d66b9e8d5c079599b760641950e60eeab3bf0b7f3",
+      "settledTs": 1795951412,
+      "latencyS": 4
+    }
+  ]
+}

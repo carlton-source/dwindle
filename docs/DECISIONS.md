@@ -56,3 +56,14 @@ Append-only. To change a decision, add a new entry that supersedes it.
 **Decision:** Logs are read from publicnode for Base Sepolia and Unichain Sepolia (45k-block pages), and from Lasna's RPC in 9k pages. The home page server-renders the featured sale from a read cached for one minute and labelled with its read time; the client then polls `/api/sale/[saleId]` every 2 s.
 **Why:** sepolia.base.org caps `eth_getLogs` at 200 blocks and sepolia.unichain.org at 1,000 (measured 2026-11-29). All three hosts send CORS headers.
 
+## D-012 · Batched delivery on Reactive's Cron1, switched on only while needed · 2026-11-29 · accepted
+**Context:** Under a burst, Reactive delivers callbacks to one chain one after another, about one per destination block. The spike's 15 Unichain settlements took up to 12 s (E-2).
+**Decision:** v2 book: a bid settles immediately when nothing has gone to its chain in the current Lasna block (fast path). Otherwise its outcome is queued, the book subscribes to Cron1 (every Lasna block), and each tick sends one `settleBatch` callback per chain (up to 12 outcomes), then unsubscribes when the queues are empty. A later bid also carries the queue. Decisions and serials are final when made; only delivery is batched. Both contracts collect their external calls and make them after all state changes and events.
+**Alternatives:** One callback per bid (v1: simple, slow under burst). A permanent Cron subscription (billed every block whether or not anything is queued; the docs advise switching it off).
+**Consequences:** Single bids still settle in ~1–3 s. A 30-bid burst takes 7 callbacks, and Unichain's worst case drops from 12 s to 5 s (E-11). If ticks ever stopped, a later bid still carries the queue, and an undelivered bid stays reclaimable (fails toward fewer units sold).
+**Evidence:** E-10, E-11. v1 (de7b19f) stays deployed as recorded in E-8.
+
+## D-013 · Burst harness: sell-out closes the sale, so late bids are refused, not lost · 2026-11-29 · accepted
+**Context:** The first two v2 bursts reported "missing" bids. Diagnosis: the book closes both desks at sell-out, so bids that land afterwards revert at the desk with `SaleNotActive` (correct behaviour: no ETH taken, gas only). It was first misread as Base dropping out-of-order nonces, and the harness was briefly changed to send per bidder in nonce order; that was reverted.
+**Decision:** The harness reads every sent transaction's receipt and checks that each one either placed a bid or was refused after that chain's `SaleClosed`.
+

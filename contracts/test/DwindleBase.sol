@@ -19,8 +19,17 @@ contract MockSystem {
     Sub[] public subs;
     ISystemContract.CallbackConfiguration_V_1_0[] internal _callbacks;
 
+    uint256 public unsubCount;
+    uint256 public cronSubscribed; // live Cron1 subscriptions (subscribe minus unsubscribe)
+
     function subscribe(uint256 chainId_, address contract_, uint256 topic0_, uint256, uint256, uint256) external {
         subs.push(Sub(chainId_, contract_, topic0_));
+        if (contract_ == 0x0000000000000000000000000000000000fffFfF) cronSubscribed++;
+    }
+
+    function unsubscribe(uint256, address contract_, uint256, uint256, uint256, uint256) external {
+        unsubCount++;
+        if (contract_ == 0x0000000000000000000000000000000000fffFfF) cronSubscribed--;
     }
 
     function requestCallbackV_1_0(ISystemContract.CallbackConfiguration_V_1_0 memory config_) external {
@@ -142,7 +151,7 @@ abstract contract DwindleBase is Test {
             if (logs[i].topics.length > 2) r.topic2 = uint256(logs[i].topics[2]);
             if (logs[i].topics.length > 3) r.topic3 = uint256(logs[i].topics[3]);
             r.data = logs[i].data;
-            r.blockNumber = block.number;
+            r.blockNumber = vm.getBlockNumber();
             r.txHash = fakeTxHash++;
             r.logIndex = i;
             pendingLogs.push(r);
@@ -185,6 +194,29 @@ abstract contract DwindleBase is Test {
     function _deliverAll() internal {
         uint256 n = sys.callbackCount();
         while (deliveredUpTo < n) _deliver(deliveredUpTo++);
+    }
+
+    /// @dev One Reactive Cron1 tick on Lasna, in a new block.
+    function _tick() internal {
+        vm.roll(vm.getBlockNumber() + 1);
+        IReactive.LogRecord memory r;
+        r.chainId = block.chainid;
+        r.contractAddress = book.CRON_SOURCE();
+        r.topic0 = book.CRON1_TOPIC();
+        r.blockNumber = vm.getBlockNumber();
+        vm.prank(SYSTEM_ADDR);
+        book.react(r);
+    }
+
+    /// @dev Relays everything, delivers everything, and ticks until both queues are empty.
+    function _drain() internal {
+        _relayAll();
+        _deliverAll();
+        for (uint256 i = 0; i < 50 && (book.queued(BASE) > 0 || book.queued(UNI) > 0); i++) {
+            _tick();
+            _deliverAll();
+        }
+        assertEq(book.queued(BASE) + book.queued(UNI), 0, "queues drained");
     }
 
     function _lot(uint256 saleNo, uint256 serial) internal pure returns (uint256) {

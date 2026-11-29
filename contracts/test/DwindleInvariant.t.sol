@@ -46,6 +46,11 @@ contract Handler is DwindleBase {
         book.react(r); // delivered once now, and again later from pendingLogs
     }
 
+    /// A Cron1 tick on Lasna (also advances the block, ending the fast-path window).
+    function tick() external {
+        _tick();
+    }
+
     /// Delivers the oldest outstanding callbacks; skipping calls models a slow relayer.
     function deliver(uint8 count) external {
         uint256 n = sys.callbackCount();
@@ -94,12 +99,13 @@ contract DwindleInvariantTest is StdInvariant, DwindleBase {
 
     function setUp() public override {
         h = new Handler();
-        bytes4[] memory selectors = new bytes4[](5);
+        bytes4[] memory selectors = new bytes4[](6);
         selectors[0] = Handler.bid.selector;
         selectors[1] = Handler.relay.selector;
         selectors[2] = Handler.relayDuplicate.selector;
         selectors[3] = Handler.deliver.selector;
         selectors[4] = Handler.warpAndReclaim.selector;
+        selectors[5] = Handler.tick.selector;
         targetSelector(FuzzSelector({addr: address(h), selectors: selectors}));
         targetContract(address(h));
     }

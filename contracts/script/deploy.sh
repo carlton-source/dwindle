@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys Dwindle v1: DwindleDesk on Base Sepolia and Unichain Sepolia, DwindleBook on Reactive Lasna.
+# Deploys Dwindle (VERSION, default v2): DwindleDesk on Base Sepolia and Unichain Sepolia, DwindleBook on Reactive Lasna.
 # Usage (from contracts/): bash script/deploy.sh
 # The book's address is predicted from the deployer's Lasna nonce and baked into both desks, so nothing may send a
 # Lasna transaction from DEPLOYER while this runs.
@@ -11,7 +11,8 @@ BASE_PROXY=0x476F44b11F5C942c58f4c8E3d0300E5710743585
 UNI_PROXY=0x775c9B990ADe401060B78D0e98684eEf8d2466C1
 DESK_FEE_RESERVE=${DESK_FEE_RESERVE:-0.02ether}
 BOOK_LREACT=${BOOK_LREACT:-10ether}
-OUT=../docs/evidence/v1
+VERSION=${VERSION:-v2}
+OUT=../docs/evidence/$VERSION
 mkdir -p "$OUT"
 
 create() { # <rpc> <contract> <value> <args...>

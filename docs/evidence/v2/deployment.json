@@ -1,0 +1,21 @@
+{
+  "deployedAt": "2026-11-29T11:15:54Z",
+  "commit": "40af998",
+  "book": {
+    "chainId": 5318007,
+    "address": "0x9074B3BBfBF845f1Bd8083abaAdf3620B9292482",
+    "tx": "0x10019b10bdd156095fc2e2ea88d86fd6c2686ffc9d3c84e0a141f7eb23727fed"
+  },
+  "deskBase": {
+    "chainId": 84532,
+    "address": "0x723eD1731767F151cF83d1fd090CbCA18d03DDc3",
+    "vault": "0xD212Cb3896c21E97eB3EFb98CbDFcAcad4EEF86E",
+    "tx": "0x46843f6b5e4b5563a29b8c8a851a0a4f923d0aa91398ff348b52c626678fbb45"
+  },
+  "deskUnichain": {
+    "chainId": 1301,
+    "address": "0x723eD1731767F151cF83d1fd090CbCA18d03DDc3",
+    "vault": "0xD212Cb3896c21E97eB3EFb98CbDFcAcad4EEF86E",
+    "tx": "0x0992008782119e7cf3eff1b72d14c6e342518462c9426dfe67f71c21005c5446"
+  }
+}
