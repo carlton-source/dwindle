@@ -5,8 +5,7 @@ text, and every figure comes from a real transaction captured in the take (`inte
 
 **Film language (not the earlier films' template):** the stage is security paper; the app is shown as a printed
 plate with crop and registration marks and the live URL as a printer's imprint in the margin; chapters are plates
-numbered in numbering-machine red and stamped in; captions are printed word by word as they are spoken, never shown
-ahead; the score is a clock ticking once a second (the price falls on every tick) with a numbering-machine strike on
+numbered in numbering-machine red and stamped in the left margin; each caption is printed whole on its beat; the score is a clock ticking once a second (the price falls on every tick) with a numbering-machine strike on
 every stamp; the core shot is a split screen of two chains at once; the end card is the sold-out sheet itself.
 
 ## Shots and narration (as cut, 2:17)
