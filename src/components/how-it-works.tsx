@@ -193,7 +193,7 @@ function LaneHead({ lane }: { lane: Lane }) {
         <LaneMark lane={lane} />
         {laneName[lane]}
       </p>
-      <p className="mt-0.5 text-label text-text-muted">{lane === "lasna" ? "DwindleBook: the one count" : "DwindleDesk: takes bids, mints or refunds"}</p>
+      <p className="mt-0.5 text-label text-text-muted">{lane === "lasna" ? "DwindleBook: the one count" : "DwindleDesk: bids, mints, refunds"}</p>
     </div>
   );
 }
@@ -254,7 +254,7 @@ function Diagram() {
 
 /** Phones: the same race as one vertical timeline in Lasna's order, the lane named on every step. */
 function Timeline() {
-  const between: Record<number, string> = { 2: "Both logs delivered to Lasna, which decides them in order", 5: "Each answer goes back to the bid's own chain" };
+  const between: Record<number, string> = { 2: "Both logs go to Lasna, which decides them in order", 5: "Each answer goes back to the bid's own chain" };
   return (
     <ol className="grid md:hidden" style={{ "--lead": "0ms", "--gap": "380ms" } as CSSProperties}>
       {events.map((e, i) => {
@@ -280,12 +280,14 @@ function Timeline() {
 }
 
 const ext = "underline decoration-1 underline-offset-4 hover:decoration-2";
+// Proof links: full-height targets on touch, one per line.
+const proofLink = `${ext} inline-flex min-h-11 items-center sm:min-h-0 sm:py-px`;
 
 function Term({ i, children, proof }: { i: number; children: React.ReactNode; proof: React.ReactNode }) {
   return (
     <li data-beat style={beat(i)} className="grid gap-x-8 gap-y-1 border-b border-divider py-3.5 sm:grid-cols-[minmax(0,1fr)_15rem]">
       <p className="text-body text-pretty lg:text-small">{children}</p>
-      <p className="num text-label sm:text-right">{proof}</p>
+      <p className="num flex flex-col text-label sm:items-end sm:text-right">{proof}</p>
     </li>
   );
 }
@@ -323,7 +325,7 @@ export function HowItWorks({ reclaimMinutes, exampleLot }: { reclaimMinutes: num
             Sale No. {exampleSale.saleNo}
           </a>
           , sold out by one burst of {exampleSale.bidsFired} bids from the project&apos;s own wallets on 29 Nov. Each event is dated by its own
-          chain&apos;s block (hover for the time); seconds are measured on the bid&apos;s own chain.{" "}
+          chain&apos;s block, linked to its transaction; seconds are measured on the bid&apos;s own chain.{" "}
           <a className={ext} href={`${repo}/blob/main/${exampleSale.record}`} target="_blank" rel="noreferrer">
             All {exampleSale.bidsFired} bids
           </a>
@@ -331,14 +333,14 @@ export function HowItWorks({ reclaimMinutes, exampleLot }: { reclaimMinutes: num
         </p>
       </figure>
 
-      <div className="mt-10 max-w-[60rem]">
+      <div className="mt-10">
         <h3 className="display text-h3">The terms of a bid, and their proof</h3>
         <MotionScene threshold={0.2}>
           <ol className="mt-3 border-t border-text" style={{ "--gap": "70ms" } as CSSProperties}>
             <Term
               i={0}
               proof={
-                <a className={ext} href={`${pinned}/contracts/src/DwindleDesk.sol#L185-L199`} target="_blank" rel="noreferrer">
+                <a className={proofLink} href={`${pinned}/contracts/src/DwindleDesk.sol#L185-L199`} target="_blank" rel="noreferrer">
                   DwindleDesk.bid() L185–199
                 </a>
               }
@@ -350,11 +352,10 @@ export function HowItWorks({ reclaimMinutes, exampleLot }: { reclaimMinutes: num
               i={1}
               proof={
                 <>
-                  <a className={ext} href={`/audit/${exampleSale.saleId}`}>
+                  <a className={proofLink} href={`/audit/${exampleSale.saleId}`}>
                     Audit, Sale No. {exampleSale.saleNo}
                   </a>
-                  {" · "}
-                  <a className={ext} href={`${pinned}/contracts/test/DwindleInvariant.t.sol#L114-L150`} target="_blank" rel="noreferrer">
+                  <a className={proofLink} href={`${pinned}/contracts/test/DwindleInvariant.t.sol#L114-L150`} target="_blank" rel="noreferrer">
                     4 invariants
                   </a>
                 </>
@@ -366,7 +367,7 @@ export function HowItWorks({ reclaimMinutes, exampleLot }: { reclaimMinutes: num
             <Term
               i={2}
               proof={
-                <a className={ext} href={txUrl(chains.base.explorer, reclaimTx)} target="_blank" rel="noreferrer">
+                <a className={proofLink} href={txUrl(chains.base.explorer, reclaimTx)} target="_blank" rel="noreferrer">
                   Reclaim {shortHex(reclaimTx)}
                 </a>
               }
@@ -381,7 +382,7 @@ export function HowItWorks({ reclaimMinutes, exampleLot }: { reclaimMinutes: num
               i={3}
               proof={
                 exampleLot && lotToken ? (
-                  <a className={ext} href={lotUrl(chains[exampleLot.chain].explorer, chains[exampleLot.chain].desk, lotToken)} target="_blank" rel="noreferrer">
+                  <a className={proofLink} href={lotUrl(chains[exampleLot.chain].explorer, chains[exampleLot.chain].desk, lotToken)} target="_blank" rel="noreferrer">
                     Token {lotToken}
                   </a>
                 ) : (
@@ -392,7 +393,14 @@ export function HowItWorks({ reclaimMinutes, exampleLot }: { reclaimMinutes: num
               <span className="font-semibold">You receive an ERC-721 lot</span>{" "}
               <span className="text-text-muted">on the chain you bid from. Its token id is the sale number × 1,000,000 + the serial.</span>
             </Term>
-            <Term i={4} proof={<span className="text-text-muted">not refundable</span>}>
+            <Term
+              i={4}
+              proof={
+                <a className={proofLink} href="#buy-title">
+                  Fee, under the bid button
+                </a>
+              }
+            >
               <span className="font-semibold">Not covered: the network fee,</span>{" "}
               <span className="text-text-muted">
                 shown under the bid button, which no refund returns. And the price only falls, so a bid placed early pays more than one placed later,

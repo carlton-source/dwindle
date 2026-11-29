@@ -1,4 +1,5 @@
-import { cacheLife } from "next/cache";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import site from "@/lib/site.json";
 
@@ -12,18 +13,10 @@ const INK = "#0F2A24";
 const PAPER = "#E8EEEA";
 const RED = "#C8102E";
 
-/** Bodoni Moda from Google Fonts, subset to the text drawn; undefined if the fetch fails (the default face is used). */
-async function bodoni(text: string): Promise<ArrayBuffer | undefined> {
-  "use cache";
-  cacheLife("max");
-  try {
-    const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&text=${encodeURIComponent(text)}`)).text();
-    const url = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/)?.[1];
-    return url ? await (await fetch(url)).arrayBuffer() : undefined;
-  } catch {
-    return undefined;
-  }
-}
+/** Bodoni Moda SemiBold (SIL Open Font License), bundled so the preview never falls back to another face. */
+const bodoni = () => readFile(join(process.cwd(), "src/app/fonts/BodoniModa-SemiBold.ttf"));
+/** Public Sans Regular (SIL Open Font License): the site's text face, for everything that isn't display. */
+const publicSans = () => readFile(join(process.cwd(), "src/app/fonts/PublicSans-Regular.ttf"));
 
 function Note({ w, h }: { w: number; h: number }) {
   return (
@@ -35,11 +28,11 @@ function Note({ w, h }: { w: number; h: number }) {
 
 export default async function Image() {
   const headline = "Never one unit too many.";
-  const font = await bodoni(`Dwindle${headline}`);
-  const display = font ? "Bodoni" : undefined;
+  const [font, sans] = await Promise.all([bodoni(), publicSans()]);
+  const display = "Bodoni";
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: INK, color: PAPER }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: INK, color: PAPER, fontFamily: "Public Sans" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <div style={{ position: "relative", display: "flex", width: 70, height: 45, background: PAPER, borderRadius: 4 }}>
             <div style={{ position: "absolute", left: 6, top: 6, right: 6, bottom: 6, border: `2.5px solid rgba(15,42,36,0.45)` }} />
@@ -60,7 +53,9 @@ export default async function Image() {
             ))}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 22, color: "rgba(232,238,234,0.75)" }}>
-            <div style={{ width: 18, height: 18, background: "#0000FF", borderRadius: 2 }} />
+            <svg width="18" height="18" viewBox="0 0 1280 1280">
+              <path fill="#0000FF" d="M0,101.12c0-34.64,0-51.95,6.53-65.28,6.25-12.76,16.56-23.07,29.32-29.32C49.17,0,66.48,0,101.12,0h1077.76c34.63,0,51.96,0,65.28,6.53,12.75,6.25,23.06,16.56,29.32,29.32,6.52,13.32,6.52,30.64,6.52,65.28v1077.76c0,34.63,0,51.96-6.52,65.28-6.26,12.75-16.57,23.06-29.32,29.32-13.32,6.52-30.65,6.52-65.28,6.52H101.12c-34.64,0-51.95,0-65.28-6.52-12.76-6.26-23.07-16.57-29.32-29.32-6.53-13.32-6.53-30.65-6.53-65.28V101.12Z" />
+            </svg>
             Base Sepolia
             <div style={{ width: 6 }} />
             <svg width="20" height="20" viewBox="0 0 245 244">
@@ -74,6 +69,9 @@ export default async function Image() {
         </div>
       </div>
     ),
-    { ...size, fonts: font ? [{ name: "Bodoni", data: font, weight: 600, style: "normal" }] : undefined },
+    { ...size, fonts: [
+        { name: "Bodoni", data: font, weight: 600, style: "normal" },
+        { name: "Public Sans", data: sans, weight: 400, style: "normal" },
+      ] },
   );
 }
