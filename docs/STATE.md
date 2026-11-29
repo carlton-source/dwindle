@@ -1,9 +1,9 @@
 # State
-_Last verified: 2026-11-29 ~16:00 UTC at 4085fe6_
+_Last verified: 2026-11-29 ~20:30 UTC_
 
 **Thesis:** Never one unit too many: one supply sells on two chains at once, and every losing bid comes back on its own chain.
 **Milestone:** M1 · Walking skeleton (all but the real-wallet bid) → **M2 · Core claim** (checkpoint 2026-12-03 00:16 UTC) · **Deadline:** 2026-12-05 20:00 UTC (time left: the clock line)
-**Next action:** M3 proof surface: README as the verification page (claims table first), then the demo video (scripted in docs/VIDEO.md). Optional evidence: capture a decided-but-unsettled note during a real batched burst. Keep the v2 book funded (check `debt(address)` before judging).
+**Next action:** the demo video (docs/VIDEO.md), then the submission draft (internal/SUBMISSION.md) and preflight. Optional evidence: a decided-but-unsettled note captured during a real batched burst. Keep the v2 book funded (check `debt(address)` before judging).
 **Blocked on:** nothing.
 
 ## Works (verified this session)
@@ -40,7 +40,7 @@ Funding (2026-11-29): v2 book 17.3 lREACT, debt 0; v2 desks 0.02 ETH fee reserve
 - Reclaim button: the reclaim itself is verified on chain (E-13), the button through the UI is not.
 
 ## Claims not yet verified
-- C-1 (the thesis) — needs the real contracts' reclaim path and public serial audit (D-003), then a live burst. The repo is public by the user's choice; the README frames the thesis as the goal and claims only the spike (C-3). Don't promote the site until C-1 is verified.
+- None on public surfaces: C-1 (the thesis) is verified (E-11, E-12, E-13), and every README sentence has a verified row (C-1, C-4 to C-12).
 
 ## Open questions
 - Can one build enter two tracks? (organizers; not blocking)
