@@ -349,15 +349,18 @@ async function readSaleNow(
     // Serials are handed out 1, 2, 3… by the one count, so a settled serial s means Lasna had sold at least s. Showing
     // the lower Lasna figure beside it would look like the desks sold more than the count; show the proven floor.
     const lasnaSold = Number(sold);
-    const shownSold = Math.min(total, Math.max(lasnaSold, maxSerial, counts.base + counts.unichain));
     const state = { base: SALE_STATE[saleBase.state] ?? "none", unichain: SALE_STATE[saleUni.state] ?? "none" };
+    // A desk is closed only by the book, at sell-out: a closed desk proves the count is full, even before this read
+    // of Lasna or the settlements show it.
+    const soldOut = closed || state.base === "closed" || state.unichain === "closed";
+    const shownSold = soldOut ? total : Math.min(total, Math.max(lasnaSold, maxSerial, counts.base + counts.unichain));
 
     return {
       saleId,
       saleNo: Number(saleNo),
       supply: total,
       sold: shownSold,
-      closed: closed || shownSold >= total || state.base === "closed" || state.unichain === "closed",
+      closed: soldOut || shownSold >= total,
       catchingUp: shownSold > lasnaSold,
       originChainId: Number(originChainId),
       seller,

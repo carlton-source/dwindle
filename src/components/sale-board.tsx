@@ -504,7 +504,8 @@ export function Spinner() {
 }
 
 function ClosedPanel({ view, children }: { view: SaleView; children?: React.ReactNode }) {
-  const last = view.bids.find((b) => serialOf(b) === view.sold);
+  // The last lot's row waits until its serial is read; a sale can show sold out a moment before that.
+  const last = view.sold > 0 ? view.bids.find((b) => serialOf(b) === view.sold) : undefined;
   const returned = view.counts.refunded + view.counts.reclaimed;
   return (
     <div className={panel}>
